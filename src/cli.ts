@@ -19,6 +19,7 @@ import type { AllocationResult } from "./allocation/allocate.ts";
 import { createRunDirectory } from "./output/runDirectory.ts";
 import { writeReconciliation } from "./output/reconciliation.ts";
 import { TOOL_VERSION, writeReport } from "./output/reportMarkdown.ts";
+import { writeUnresolvedJson } from "./output/unresolvedJson.ts";
 
 export const EXIT_OK = 0;
 export const EXIT_INPUT_ERROR = 1;
@@ -215,6 +216,8 @@ export function main(argv: readonly string[], env: CliEnvironment = defaultEnvir
       externalCallCount: graph.externalCallCount,
       excludes: scanned.excludeMatches,
     });
+    // 未解決の全件は reconciliation.json より前に書く（BR2.3）。書けなければ内部エラーにし、reconciliation.json は書かない。
+    writeUnresolvedJson(runDir.path, graph.unresolved);
     // reconciliation.json は結果の最後に書く（あれば結果が最後まで書けている）。
     writeReconciliation(runDir.path, runDir.runId, rec);
     env.stdout(`③按分と出力が終わりました（総量の整合 ${rec.status}）\n`);
