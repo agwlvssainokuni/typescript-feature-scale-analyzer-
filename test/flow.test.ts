@@ -7,7 +7,7 @@ import { readSource } from "../src/measure/lines.ts";
 import { measureFile } from "../src/measure/units.ts";
 import { buildCallGraph, createAnalysisContext } from "../src/graph/callGraph.ts";
 import type { CallGraph } from "../src/graph/callGraph.ts";
-import { FLOW_MAX_VIA } from "../src/graph/flowIndex.ts";
+import { FLOW_MAX_CANDIDATES, FLOW_MAX_RETURN, FLOW_MAX_VIA } from "../src/graph/flowIndex.ts";
 import { readRoutes } from "../src/graph/routes.ts";
 
 const FIXTURE = path.join(import.meta.dirname, "fixtures", "flow-app");
@@ -112,7 +112,38 @@ test("流れ込みのない props の関数は NO_VALUE_FLOW で、辺を作ら�
 test(`経由が ${FLOW_MAX_VIA} 段を超える連鎖は FLOW_LIMIT になり、広げた辺は作らず今までの辺は残る（BR1.6）`, () => {
   assert.deepEqual(calleesAt(graph, "src/services/deep.ts#start", 19), ["src/services/deep.ts#Runner.run"]);
   assert.deepEqual(unresolvedAt(graph, "src/services/deep.ts", 19), ["FLOW_LIMIT"]);
-  assert.ok(!graph.callSites.some((c) => c.calleeSignature === "src/handlers.ts#deepTarget"));
+  // reuse.ts の callNear は deepTarget へ届くので、start からの辺だけを確かめる（指摘 R-05 でフィクスチャを足したため）
+  assert.ok(!graph.callSites.some((c) => c.callerSignature === "src/services/deep.ts#start" && c.calleeSignature === "src/handlers.ts#deepTarget"));
+});
+
+test(`戻り値が ${FLOW_MAX_RETURN} 段を超える連鎖は FLOW_LIMIT になり、広げた辺は作らず今までの辺は残る（BR1.6、指摘 R-05）`, () => {
+  assert.deepEqual(calleesAt(graph, "src/services/returns.ts#launch", 28), ["src/services/returns.ts#Worker.run"]);
+  assert.deepEqual(unresolvedAt(graph, "src/services/returns.ts", 28), ["FLOW_LIMIT"]);
+  assert.ok(!graph.callSites.some((c) => c.callerSignature === "src/services/returns.ts#launch" && c.calleeSignature === "src/handlers.ts#deepTarget"));
+});
+
+test(`候補の単位が ${FLOW_MAX_CANDIDATES} を超えると FLOW_LIMIT になり、広げた辺は 1 つも作らず今までの辺は残る（BR1.6、指摘 R-05）`, () => {
+  // 受け口 Hook.go へ h00〜h50 の 51 個が流れ込み、今までの辺 Station.go とあわせて候補の単位は 52
+  assert.deepEqual(calleesAt(graph, "src/services/fanout.ts#dispatch", 10), ["src/services/fanout.ts#Station.go"]);
+  assert.deepEqual(unresolvedAt(graph, "src/services/fanout.ts", 10), ["FLOW_LIMIT"]);
+  assert.ok(!graph.callSites.some((c) => c.callerSignature === "src/services/fanout.ts#dispatch" && /#h\d\d$/.test(c.calleeSignature)));
+});
+
+test("使い回しの区別：上限に当たった呼び出しの途中の受け口の結果を、別の呼び出しが受け継がない（BR1.9、指摘 R-05）", () => {
+  // 受け口 t2 は、遠い呼び出し callFar（p から 4 段目で t2 に届き、その先の 2 段で経由 5 段を超える）と、
+  // 近い呼び出し callNear（t2 から直に始まり、2 段で deepTarget に届く）の両方から届く。
+  // たどりの結果を使い回すのは、呼び出し先の受け口から経由 0・戻り値 0 で始めて上限に当たらなかった結果だけで、
+  // 途中で届いた受け口の結果は使い回さない。だから解析の順（ファイルの中の位置の順）によらず、
+  // 遠い呼び出しは FLOW_LIMIT、近い呼び出しは候補に届く。組 1（遠いのが先）と組 2（近いのが先）の両方で確かめる。
+  assert.deepEqual(calleesAt(graph, "src/services/reuse.ts#callFar", 16), []);
+  assert.deepEqual(unresolvedAt(graph, "src/services/reuse.ts", 16), ["FLOW_LIMIT"]);
+  assert.deepEqual(calleesAt(graph, "src/services/reuse.ts#callNear", 20), ["src/handlers.ts#deepTarget"]);
+  assert.deepEqual(unresolvedAt(graph, "src/services/reuse.ts", 20), []);
+
+  assert.deepEqual(calleesAt(graph, "src/services/reuse.ts#callNear2", 33), ["src/handlers.ts#logClick"]);
+  assert.deepEqual(unresolvedAt(graph, "src/services/reuse.ts", 33), []);
+  assert.deepEqual(calleesAt(graph, "src/services/reuse.ts#callFar2", 37), []);
+  assert.deepEqual(unresolvedAt(graph, "src/services/reuse.ts", 37), ["FLOW_LIMIT"]);
 });
 
 test("同じ入力を 2 回解析すると、呼び出し箇所・未解決・外部の数が一致し、決まった順に並ぶ（NFR1・BR1.7）", () => {
