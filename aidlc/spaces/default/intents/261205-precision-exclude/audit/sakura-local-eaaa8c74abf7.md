@@ -1418,3 +1418,150 @@
 **Stage**: requirements-analysis
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T13:30:28Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-design-questions.md
+**Context**: construction > functional-design > functional-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T13:30:30Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Q1-Q3
+**Options**: Q1: A. 5 段・3 段・50 件,Q1: B. 3 段・2 段・20 件,Q1: C. 10 段・5 段・200 件,Q1: D. Not yet defined,Q2: A. 3 つの理由に分ける,Q2: B. 1 つにまとめる,Q2: C. Not yet defined,Q3: A. worktree と比べの補助スクリプト,Q3: B. グラフを書き出すオプション,Q3: C. Not yet defined
+**Question Id**: af4e470f
+**Question Type**: stage-question
+**Question Chat**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question Shows**: sha256:cd9f97172303f987a22064f08670880554df5fdc49cfe5e091efa2b00d3c0a3c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T13:31:27Z
+**Event**: HUMAN_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 5 段・3 段・50 件","A. 3 つの理由に分ける","A. worktree と比べの補助スクリプト"]
+**Message Id**: 2e95c419
+**Open Questions**: af4e470f
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-design-questions.md","entries":{"Q1":"252a8bee34bf9156","Q2":"69405351d0e3561c","Q3":"bd7f4c781085a6d2"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T13:31:28Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [開発] Q1. 値の流れをたどる深さと候補の数の上限をどうしますか？（上限に当たった呼び出しは FLOW_LIMIT の未解決）
+**Reply**: A. 5 段・3 段・50 件
+**Options**: ["A. 5 段・3 段・50 件","B. 3 段・2 段・20 件","C. 10 段・5 段・200 件","D. Not yet defined"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T13:31:28Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [開発] Q2. 新しい未解決の理由と report.md での見せ方をどうしますか？
+**Reply**: A. 3 つの理由に分ける
+**Options**: ["A. 3 つの理由に分ける","B. 1 つにまとめる","C. Not yet defined"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T13:31:28Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [開発] Q3. 改善の前の版の動かし方と、比べの集計のしかたをどうしますか？
+**Reply**: A. worktree と比べの補助スクリプト
+**Options**: ["A. worktree と比べの補助スクリプト","B. グラフを書き出すオプション","C. Not yet defined"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-05T13:31:31Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1: A. 5 段・3 段・50 件; Q2: A. 3 つの理由に分ける; Q3: A. worktree と比べの補助スクリプト
+**Person Reply**: A. 5 段・3 段・50 件\nA. 3 つの理由に分ける\nA. worktree と比べの補助スクリプト
+**Message Id**: 2e95c419
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T13:31:32Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-design-questions.md
+**Context**: construction > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T13:31:51Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/entities.md
+**Context**: construction > functional-design > entities.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T13:32:19Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T13:32:34Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T13:32:36Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/frontend-components.md
+**Context**: construction > functional-design > frontend-components.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T13:32:44Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T13:32:45Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T13:32:53Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/traceability.json
+**Context**: construction > functional-design > traceability.json
+
+---
