@@ -40,6 +40,19 @@ export function describeWarning(reason: EntryPointWarningReason): string {
 const FIX_EXCLUDED_ENTRY =
   "--exclude のパターンを見直して起点のファイルを外さないようにするか、エントリポイント定義からその起点を外してください。";
 
+/**
+ * 起点（units のシグネチャのファイル、ルートの element の宣言のファイル）が除外したファイルにあれば、
+ * すべて集めて入力の誤り（終了コード 1）を投げる（BR2.5）。routes を空で渡せば units だけを確かめる。
+ */
+export function checkExcludedEntryPoints(
+  features: readonly FeatureSpec[],
+  routes: readonly RouteEntry[],
+  excludedFiles: ReadonlySet<string>,
+): void {
+  const issues = excludedEntryPointIssues(features, routes, excludedFiles);
+  if (issues.length > 0) throw new InputError(issues);
+}
+
 /** 起点が除外したファイルにある機能を、機能・定義の順に集める（BR2.5）。 */
 function excludedEntryPointIssues(
   features: readonly FeatureSpec[],
@@ -100,8 +113,8 @@ export function computeReach(
   unitSignatures: ReadonlySet<string> = new Set(),
   excludedFiles: ReadonlySet<string> = new Set(),
 ): ReachResult {
-  const excludedIssues = excludedEntryPointIssues(features, routes, excludedFiles);
-  if (excludedIssues.length > 0) throw new InputError(excludedIssues);
+  // CLI は ① の出力の前に確かめるが、部品として呼ばれたときのためにここでも確かめる。
+  checkExcludedEntryPoints(features, routes, excludedFiles);
 
   const edges = new Map<string, Set<string>>();
   for (const c of callSites) {

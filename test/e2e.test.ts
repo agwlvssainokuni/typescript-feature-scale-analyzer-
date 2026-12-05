@@ -290,6 +290,8 @@ test("起点（ルートの element の部品）が除外したファイルに�
   const r = run((outDir) => [...analyzeArgs(outDir), "--exclude", "src/pages/OrdersPage.tsx"]);
   try {
     assert.equal(r.code, 1);
+    // 起点の確かめは ① の出力の前に行うので、入力の誤りでは標準出力に何も書かない（引数の誤りと同じ。指摘 R-03）
+    assert.equal(r.stdout, "");
     assert.match(
       r.stderr,
       /入力の誤り：機能 ORDERS の起点のパス \/orders のルートの element が、除外したファイル src\/pages\/OrdersPage\.tsx にあります\n {2}行：6\n {2}項目：ORDERS\.routes\n {2}直し方：--exclude のパターンを見直して/,

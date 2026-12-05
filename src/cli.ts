@@ -13,7 +13,7 @@ import { readSource } from "./measure/lines.ts";
 import { measureFile } from "./measure/units.ts";
 import { buildCallGraph, createAnalysisContext } from "./graph/callGraph.ts";
 import { readRoutes } from "./graph/routes.ts";
-import { computeReach } from "./reach/reach.ts";
+import { checkExcludedEntryPoints, computeReach } from "./reach/reach.ts";
 import { allocate, reconcile } from "./allocation/allocate.ts";
 import type { AllocationResult } from "./allocation/allocate.ts";
 import { createRunDirectory } from "./output/runDirectory.ts";
@@ -144,6 +144,9 @@ export function main(argv: readonly string[], env: CliEnvironment = defaultEnvir
     for (const m of scanned.excludeMatches) {
       if (m.matchedFileCount === 0) env.stderr(`警告：${unmatchedWarning(m.pattern)}。\n`);
     }
+    // 起点の units のシグネチャが除外したファイルにあれば、ここで入力の誤りにする（① の出力の前。BR2.5）。
+    const excludedFiles = new Set(scanned.excludedFiles.map((f) => f.relativePath));
+    checkExcludedEntryPoints(definition.features, [], excludedFiles);
 
     // ① 規模計測
     const measurements = scanned.files.map((f) => {
@@ -158,17 +161,20 @@ export function main(argv: readonly string[], env: CliEnvironment = defaultEnvir
 
     // 開始時刻はここで決め、実行のディレクトリは起点の確かめ（BR2.5）が通ってから作る（入力の誤りでは出力先に何も作らない）。
     const startedAt = env.now();
+    // ルートの定義を読み、その element の部品が除外したファイルにあれば入力の誤りにする（① の出力の前。BR2.5）。
+    // 入力の誤りでは標準出力に何も書かない（引数の誤りと同じ）。
+    const ctx = createAnalysisContext(scanned, measurements);
+    const routeTable = readRoutes(ctx);
+    checkExcludedEntryPoints(definition.features, routeTable.routes, excludedFiles);
+
     const unitCount = measurements.reduce((n, m) => n + m.units.length, 0);
     // 除外を指定したときだけ、外したファイルの数を書き添える（指定のないときは前の版と同じ出力にする）。
     const excludedNote = excludes.length > 0 ? `、除外 ${scanned.excludedFiles.length} 件` : "";
     env.stdout(`①規模計測が終わりました（ファイル ${measurements.length} 件、単位 ${unitCount} 件${excludedNote}）\n`);
 
     // ② 到達解析
-    const ctx = createAnalysisContext(scanned, measurements);
-    const routeTable = readRoutes(ctx);
     const graph = buildCallGraph(ctx, routeTable.excludedNodeKeys);
     const unitSignatures = new Set(measurements.flatMap((m) => m.units.map((u) => u.signature)));
-    const excludedFiles = new Set(scanned.excludedFiles.map((f) => f.relativePath));
     const reach = computeReach(definition.features, routeTable.routes, graph.callSites, unitSignatures, excludedFiles);
     const runDir = createRunDirectory(path.resolve(env.cwd, outputDir), { now: () => startedAt, randomBytes: env.randomBytes });
     runDirPath = runDir.path;
