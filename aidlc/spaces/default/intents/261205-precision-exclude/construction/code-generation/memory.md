@@ -17,6 +17,7 @@
 
 - 2026-12-05T13:55:00Z — Step 4 で計画の Touches にない `src/graph/routes.ts` と `src/graph/callGraph.ts` も直した。ルートの element が除外したファイルの部品を指すかは、到達の部品（reach.ts）だけでは分からないため、`AnalysisContext` に除外したファイルの索引を、`RouteEntry` に `elementExcludedFile` を足した
 - 2026-12-05T13:55:00Z — Step 4 で `src/cli.ts` の実行のディレクトリを作る位置を、到達解析（起点の確かめ）の後に移した。起点が除外に当たる入力の誤りで、空の実行のディレクトリを残さないため。開始時刻は今までどおり①の前に決める
+- 2026-12-05T14:55:00Z — Step 12 の CLI の結合のテストは、`unit-test-instructions.md` の「子のプロセスで node src/cli.ts を動かし fsa-out/test-* に書く」でなく、既存の e2e と同じく `main()` を同じプロセスで呼び、OS の一時ディレクトリに書く形にした。既存の e2e の補助（時刻・乱数・作業ディレクトリの差し替え）をそのまま使え、リポジトリの中に出力を残さないため
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

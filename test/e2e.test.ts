@@ -6,6 +6,8 @@ import path from "node:path";
 import { main } from "../src/cli.ts";
 import type { CliEnvironment } from "../src/cli.ts";
 import { Fraction } from "../src/core/fraction.ts";
+import { readSource } from "../src/measure/lines.ts";
+import { measureFile } from "../src/measure/units.ts";
 
 const FIXTURE = path.join(import.meta.dirname, "fixtures", "react-app");
 const ENTRYPOINTS = path.join(FIXTURE, "entrypoints.yaml");
@@ -236,5 +238,85 @@ test("units の一致しないシグネチャは標準エラーと report.md の
   } finally {
     cleanup(r);
     fs.rmSync(defDir, { recursive: true, force: true });
+  }
+});
+
+/** reconciliation.json の全体総量。 */
+function grandTotalsOf(r: Run): Record<"code" | "comment" | "blank", number> {
+  const rec = JSON.parse(fs.readFileSync(path.join(runDirOf(r), "result", "reconciliation.json"), "utf8")) as {
+    status: string;
+    grandTotals: Record<"code" | "comment" | "blank", number>;
+  };
+  assert.equal(rec.status, "OK");
+  return rec.grandTotals;
+}
+
+test("--exclude に当たったファイルは計測と全体総量から外れ、総量の整合は OK のまま（FR2.1・FR2.3・NFR5）", () => {
+  const excluded = ["src/lib/legacy.ts", "src/components/Layout.tsx"];
+  const base = run(analyzeArgs);
+  const r = run((outDir) => [...analyzeArgs(outDir), "--exclude", excluded[0]!, `--exclude=${excluded[1]!}`]);
+  try {
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(r.stderr, "");
+    assert.match(r.stdout, /^①規模計測が終わりました（ファイル 10 件、単位 12 件、除外 2 件）$/m);
+    // 全体総量は、除外の前の全体総量から、外した 2 つのファイルの行数を引いたもの
+    const before = grandTotalsOf(base);
+    const after = grandTotalsOf(r);
+    const removed = excluded.map((rel) => measureFile(rel, readSource(path.join(FIXTURE, rel))).totals);
+    for (const k of ["code", "comment", "blank"] as const) {
+      assert.equal(after[k], before[k] - removed.reduce((n, t) => n + t[k], 0), k);
+    }
+    assert.ok(after.code < before.code);
+  } finally {
+    cleanup(base);
+    cleanup(r);
+  }
+});
+
+test("--exclude の書き方の誤りは終了コード 1 で、直し方を示し、出力先に何も作らない（FR2.2）", () => {
+  const r = run((outDir) => [...analyzeArgs(outDir), "--exclude", "e2e/**", "--exclude", "src/[ab].ts", "--exclude", "./src/**"]);
+  try {
+    assert.equal(r.code, 1);
+    assert.equal(r.stdout, "");
+    assert.match(r.stderr, /入力の誤り：除外のパターンに使えない文字 \[ があります：src\/\[ab\]\.ts\n {2}項目：--exclude\n {2}直し方：/);
+    assert.match(r.stderr, /入力の誤り：除外のパターンに \.\/ や \.\.\/ の段があります：\.\/src\/\*\*/);
+    assert.equal(fs.existsSync(r.outDir), false);
+  } finally {
+    cleanup(r);
+  }
+});
+
+test("起点（ルートの element の部品）が除外したファイルにあると終了コード 1 で、出力先に何も作らない（FR2.3・BR2.5）", () => {
+  const r = run((outDir) => [...analyzeArgs(outDir), "--exclude", "src/pages/OrdersPage.tsx"]);
+  try {
+    assert.equal(r.code, 1);
+    assert.match(
+      r.stderr,
+      /入力の誤り：機能 ORDERS の起点のパス \/orders のルートの element が、除外したファイル src\/pages\/OrdersPage\.tsx にあります\n {2}行：6\n {2}項目：ORDERS\.routes\n {2}直し方：--exclude のパターンを見直して/,
+    );
+    assert.doesNotMatch(r.stderr, /CUSTOMERS/);
+    assert.equal(fs.existsSync(r.outDir), false);
+  } finally {
+    cleanup(r);
+  }
+});
+
+test("report.md の算出方法に除外のパターンと当たった数・当たらない警告を書き、要確認に新しい理由を出す（FR2.4・FR2.2・FR1.4）", () => {
+  const r = run((outDir) => [...analyzeArgs(outDir), "--exclude", "src/lib/legacy.ts", "--exclude", "nope/**"]);
+  try {
+    assert.equal(r.code, 0, r.stderr);
+    assert.equal(r.stderr, "警告：除外のパターン nope/** に当たるファイルがありません（綴りの誤りの疑いがあります。解析は続けます）。\n");
+    const report = fs.readFileSync(path.join(runDirOf(r), "report.md"), "utf8");
+    const method = report.split("## 5. 算出方法")[1]!;
+    assert.match(method, /- 除外のパターン（--exclude、書いた順）：/);
+    assert.match(method, /\n {2}- `src\/lib\/legacy\.ts`：1 件\n {2}- `nope\/\*\*`：0 件（警告：除外のパターン nope\/\*\* に当たるファイルがありません/);
+    assert.match(method, /- 実装へ広げる：/);
+    // 新しい理由（実装へ広げる対象で、流れ込みの結べない OrderRow の props.format(...)）が要確認に出る
+    const review = report.split("## 4. 要確認")[1]!.split("## 5.")[0]!;
+    assert.match(review, /\| NO_VALUE_FLOW \| 1 \|/);
+    assert.match(review, /#### NO_VALUE_FLOW（1 件）\n\n呼び出し先（引数・変数・プロパティ・型のメンバーなど）へ関数の値が流れ込む場所/);
+    assert.match(review, /\| src\/components\/OrderRow\.tsx \| 14 \| src\/components\/OrderRow\.tsx#OrderRow \| props\.format\(props\.order\.amount\) \|/);
+  } finally {
+    cleanup(r);
   }
 });
