@@ -36,7 +36,7 @@
 - [x] **Step 4**：`src/graph/callGraph.ts` の `Resolver.expand` の結果を、`rules.md` の「出どころの組み合わせと結果」の表のとおりにする。（BR1.6・BR1.7、FR1.4・FR1.5）
   - 外部の件数は「base ＋（外部の印があって未解決にならなければ 1）」。
   - 辺の作り方は変えない。
-- [ ] **Step 5**：外部の出どころのテスト 10 件を `test/flow.test.ts` に足し、フィクスチャを `test/fixtures/flow-app/` に足して動かす。外部の関数の型は `shims.d.ts` に `useState`・`useNavigate` に当たる宣言として足す。テストの中身は次の 10 件。
+- [x] **Step 5**：外部の出どころのテスト 10 件を `test/flow.test.ts` に足し、フィクスチャを `test/fixtures/flow-app/` に足して動かす。外部の関数の型は `shims.d.ts` に `useState`・`useNavigate` に当たる宣言として足す。テストの中身は次の 10 件。
   - `setX(...)` は外部になる。
   - `navigate(...)` は外部になる。
   - 外部の値のメソッドは外部になる。

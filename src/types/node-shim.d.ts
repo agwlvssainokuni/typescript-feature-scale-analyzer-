@@ -116,7 +116,13 @@ declare module "node:os" {
 
 declare module "node:crypto" {
   function randomBytes(size: number): Uint8Array;
-  export { randomBytes };
+  // テストで辺の集合を前の版の値と比べるために使う。
+  interface Hash {
+    update(data: string): Hash;
+    digest(encoding: "hex"): string;
+  }
+  function createHash(algorithm: string): Hash;
+  export { randomBytes, createHash };
 }
 
 declare module "node:url" {

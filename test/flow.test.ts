@@ -1,21 +1,27 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import path from "node:path";
+import ts from "typescript";
 import { scanProject } from "../src/scan/project.ts";
 import { parseExcludePatterns } from "../src/scan/exclude.ts";
 import { readSource } from "../src/measure/lines.ts";
 import { measureFile } from "../src/measure/units.ts";
-import { buildCallGraph, createAnalysisContext } from "../src/graph/callGraph.ts";
-import type { CallGraph } from "../src/graph/callGraph.ts";
-import { FLOW_MAX_CANDIDATES, FLOW_MAX_RETURN, FLOW_MAX_VIA } from "../src/graph/flowIndex.ts";
+import { Resolver, buildCallGraph, createAnalysisContext } from "../src/graph/callGraph.ts";
+import type { AnalysisContext, CallGraph } from "../src/graph/callGraph.ts";
+import { FLOW_MAX_CANDIDATES, FLOW_MAX_RETURN, FLOW_MAX_VIA, FlowIndex } from "../src/graph/flowIndex.ts";
 import { readRoutes } from "../src/graph/routes.ts";
 
 const FIXTURE = path.join(import.meta.dirname, "fixtures", "flow-app");
 
-function analyze(excludes: string[] = []): CallGraph {
+function contextOf(excludes: string[] = []): AnalysisContext {
   const scanned = scanProject(FIXTURE, parseExcludePatterns(excludes));
   const measurements = scanned.files.map((f) => measureFile(f.relativePath, readSource(f.absolutePath)));
-  const ctx = createAnalysisContext(scanned, measurements);
+  return createAnalysisContext(scanned, measurements);
+}
+
+function analyze(excludes: string[] = []): CallGraph {
+  const ctx = contextOf(excludes);
   return buildCallGraph(ctx, readRoutes(ctx).excludedNodeKeys);
 }
 
@@ -159,4 +165,122 @@ test("同じ入力を 2 回解析すると、呼び出し箇所・未解決・�
     return 0;
   });
   assert.deepEqual(keys, sorted);
+});
+
+// ---- 外部の出どころと数え直し（BR1.1〜BR1.7、FR1.1〜FR1.5） ----
+
+/** 1 つの呼び出しを決めた結果を、比べやすい形にしたもの。 */
+interface Outcome {
+  kind: string;
+  units: string[];
+  external: number;
+  reason: string | undefined;
+}
+
+/** あるファイルのある行で始まる、最初の呼び出しの式を解決する（外部の件数を呼び出しごとに確かめるため）。 */
+function outcomeAt(ctx: AnalysisContext, flow: FlowIndex, file: string, line: number): Outcome {
+  const sf = ctx.sourceFiles.find((s) => s.relativePath === file)!.sourceFile;
+  let call: ts.CallExpression | undefined;
+  const visit = (n: ts.Node): void => {
+    if (call) return;
+    if (ts.isCallExpression(n) && sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1 === line) {
+      call = n;
+      return;
+    }
+    ts.forEachChild(n, visit);
+  };
+  visit(sf);
+  assert.ok(call, `${file}:${line} に呼び出しがありません`);
+  const r = new Resolver(ctx, flow).resolveCallee(call.expression, "CALL");
+  if (r.kind === "EXPANDED") return { kind: r.kind, units: r.units.map((u) => u.signature), external: r.external, reason: r.reason };
+  return { kind: r.kind, units: r.kind === "UNIT" ? [r.unit.signature] : [], external: r.kind === "EXTERNAL" ? 1 : 0, reason: r.kind === "UNRESOLVED" ? r.reason : undefined };
+}
+
+const baseCtx = contextOf();
+const baseFlow = FlowIndex.build(baseCtx);
+const outcome = (file: string, line: number): Outcome => outcomeAt(baseCtx, baseFlow, file, line);
+/** 前の版では未解決の 1 件だった呼び出しが、外部の呼び出し 1 件に置き換わった結果。 */
+const EXTERNAL_ONLY: Outcome = { kind: "EXPANDED", units: [], external: 1, reason: undefined };
+
+test("外部のフックの配列の要素 setX(...) は、穴あき・入れ子の要素も含めて外部になる（BR1.3、FR1.2・FR1.3）", () => {
+  assert.deepEqual(outcome("src/external/stateful.ts", 8), EXTERNAL_ONLY); // setCount(count + 1)
+  assert.deepEqual(outcome("src/external/stateful.ts", 13), EXTERNAL_ONLY); // const [, setOnly] の setOnly("")
+  assert.deepEqual(outcome("src/external/stateful.ts", 18), EXTERNAL_ONLY); // const [[inner]] の inner()
+  for (const line of [8, 13, 18]) assert.deepEqual(unresolvedAt(graph, "src/external/stateful.ts", line), []);
+});
+
+test("外部の関数の戻り値 navigate(...) は外部になる（BR1.2、FR1.2・FR1.4）", () => {
+  assert.deepEqual(outcome("src/external/stateful.ts", 23), EXTERNAL_ONLY);
+  assert.deepEqual(unresolvedAt(graph, "src/external/stateful.ts", 23), []);
+  assert.deepEqual(calleesAt(graph, "src/external/stateful.ts#useGo", 23), []);
+});
+
+test("外部の値のメソッドを入れた変数の呼び出しは外部になる（BR1.1、FR1.2）", () => {
+  assert.deepEqual(outcome("src/external/values.ts", 6), EXTERNAL_ONLY);
+  assert.deepEqual(unresolvedAt(graph, "src/external/values.ts", 6), []);
+});
+
+test("除外したファイルの値（流れ込みのない変数）は外部になり、除外しなければ今までどおり単位への辺になる（BR1.1・R-11、FR1.2）", () => {
+  const ctx = contextOf(["src/external/excluded/**"]);
+  const excluded = buildCallGraph(ctx, readRoutes(ctx).excludedNodeKeys);
+  assert.deepEqual(outcomeAt(ctx, FlowIndex.build(ctx), "src/external/useExcluded.ts", 5), EXTERNAL_ONLY);
+  assert.deepEqual(unresolvedAt(excluded, "src/external/useExcluded.ts", 5), []);
+  assert.deepEqual(calleesAt(graph, "src/external/useExcluded.ts#runExcluded", 5), ["src/external/excluded/extHandlers.ts#onExcluded"]);
+});
+
+test("同じ記号にソースと外の宣言が混ざると、ソースの候補へ辺を作り、外の宣言の分を外部に 1 足す（BR1.1・BR1.6）", () => {
+  assert.deepEqual(outcome("src/external/mixed.ts", 11), { kind: "EXPANDED", units: ["src/handlers.ts#saveOrder"], external: 1, reason: undefined });
+  assert.deepEqual(calleesAt(graph, "src/external/mixed.ts#fireAll", 11), ["src/handlers.ts#saveOrder"]);
+  assert.deepEqual(unresolvedAt(graph, "src/external/mixed.ts", 11), []);
+});
+
+test("any が出どころの呼び出しは、外部にせず NO_VALUE_FLOW のまま（FR1.4、範囲外の確かめ）", () => {
+  assert.deepEqual(outcome("src/external/anyFlow.ts", 4), { kind: "EXPANDED", units: [], external: 0, reason: "NO_VALUE_FLOW" });
+  assert.deepEqual(unresolvedAt(graph, "src/external/anyFlow.ts", 4), ["NO_VALUE_FLOW"]);
+});
+
+test("候補と外部が混ざると辺を作り、外部は base ＋ 1 で未解決にしない（BR1.6・BR1.7 の表の 2 行目と 4 行目）", () => {
+  // 候補 closePanel は単位なので base は 0、外部の値 ext.close の分を 1 足す
+  assert.deepEqual(outcome("src/components/Panel.tsx", 5), { kind: "EXPANDED", units: ["src/handlers.ts#closePanel"], external: 1, reason: undefined });
+  // closePanel のファイルを除外すると、単位にならない候補 1 件で base は 1、外部の値の分を足して 2
+  const ctx = contextOf(["src/handlers.ts"]);
+  assert.deepEqual(outcomeAt(ctx, FlowIndex.build(ctx), "src/components/Panel.tsx", 5), { kind: "EXPANDED", units: [], external: 2, reason: undefined });
+});
+
+test("候補・外部・不明（any）が混ざると、PARTIAL_FLOW のままで外部は base のまま（BR1.6 の表の 6 行目）", () => {
+  assert.deepEqual(outcome("src/external/Drawer.tsx", 8), { kind: "EXPANDED", units: ["src/handlers.ts#closePanel"], external: 0, reason: "PARTIAL_FLOW" });
+  assert.deepEqual(unresolvedAt(graph, "src/external/Drawer.tsx", 8), ["PARTIAL_FLOW"]);
+});
+
+test("ソースのフックが返す配列の要素は、候補へたどらず NO_VALUE_FLOW のままで、辺は増えない（BR1.3・R-10）", () => {
+  assert.deepEqual(outcome("src/external/pair.ts", 11), { kind: "EXPANDED", units: [], external: 0, reason: "NO_VALUE_FLOW" });
+  assert.deepEqual(calleesAt(graph, "src/external/pair.ts#usePairFirst", 11), []);
+  assert.deepEqual(unresolvedAt(graph, "src/external/pair.ts", 11), ["NO_VALUE_FLOW"]);
+});
+
+test("既定値のある配列の要素は分割される値を足さず、今までどおり既定値の候補への辺だけになる（BR1.3・R-09）", () => {
+  assert.deepEqual(outcome("src/external/pair.ts", 16), { kind: "EXPANDED", units: ["src/handlers.ts#logClick"], external: 0, reason: undefined });
+  assert.deepEqual(calleesAt(graph, "src/external/pair.ts#useWithDefault", 16), ["src/handlers.ts#logClick"]);
+  assert.deepEqual(unresolvedAt(graph, "src/external/pair.ts", 16), []);
+});
+
+test("数え直しの前後で、辺の集合と、未解決と外部の和が変わらない（BR1.7、FR1.5）", () => {
+  // 前の版（コード生成を始める前のコミット b3a09f9 の src）で、このフィクスチャを解析した値。
+  // 辺の集合は「呼び出し元->呼び出し先」の重なりを除いて辞書順に並べ、改行でつないだ文字列の SHA-256 の先頭 16 桁。
+  const previous: { excludes: string[]; sum: number; edges: number; digest: string }[] = [
+    { excludes: [], sum: 23, edges: 43, digest: "993415ea44ee3535" },
+    { excludes: ["src/external/excluded/**"], sum: 24, edges: 42, digest: "49d5e52f0fccc421" },
+    { excludes: ["src/handlers.ts"], sum: 34, edges: 26, digest: "66dfdd2c7b3e0eb6" },
+    { excludes: ["src/services/fileStore.ts"], sum: 23, edges: 42, digest: "7b413e58fa0df355" },
+  ];
+  for (const p of previous) {
+    const g = p.excludes.length === 0 ? graph : analyze(p.excludes);
+    const edges = [...new Set(g.callSites.map((c) => `${c.callerSignature}->${c.calleeSignature}`))].sort();
+    const digest = createHash("sha256").update(edges.join("\n")).digest("hex").slice(0, 16);
+    assert.equal(g.unresolved.length + g.externalCallCount, p.sum, `未解決と外部の和：${p.excludes.join(",")}`);
+    assert.equal(edges.length, p.edges, `辺の数：${p.excludes.join(",")}`);
+    assert.equal(digest, p.digest, `辺の集合：${p.excludes.join(",")}`);
+  }
+  // 数え直しが効いていること（前の版の除外なしは未解決 16・外部 7）
+  assert.deepEqual([graph.unresolved.length, graph.externalCallCount], [9, 14]);
 });

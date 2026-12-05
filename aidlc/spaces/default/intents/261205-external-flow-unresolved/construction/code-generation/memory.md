@@ -11,6 +11,8 @@
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
 - 2026-12-06 — Step 3：配列の分割代入の要素で、分割される値が外部でないとき、設計は「不明」とするが、実装では不明の印を付けず何も足さないことにした。前の版はこの要素に流れ込みを持たなかったので、何も足さなければ前の版と同じになる（単独なら NO_VALUE_FLOW で、設計の結果と同じ）。不明の印を付けると、ほかの候補と混ざったときに前の版になかった PARTIAL_FLOW が増え、未解決と外部の和が変わるため。
 - 2026-12-06 — Step 3：残余要素（`...rest`）は受け口に足さない（今までどおり流れ込みなし）。結果は不明と同じく辺を作らない。理由は上と同じ。
+- 2026-12-06 — Step 5：計画の 10 件に加え、前の版の値（フィクスチャの 4 つの構成での未解決と外部の和、辺の数、辺の集合の SHA-256）と比べるテストを 1 件足した（`test/flow.test.ts` の新しい件は 11 件）。和が壊れたら落ちるテストを置くという依頼に合わせた。そのため `src/types/node-shim.d.ts` の `node:crypto` に `createHash` の型を足した。
+- 2026-12-06 — Step 5：呼び出しごとの外部の件数は、グラフ全体の数からは分からないので、テストで `Resolver.resolveCallee` を直に呼んで確かめた。既存の 2 件（`ext.close` が混ざる Panel の PARTIAL_FLOW を期待するもの）は、計画どおり Step 9 で直すので、この時点では落ちたまま。
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
