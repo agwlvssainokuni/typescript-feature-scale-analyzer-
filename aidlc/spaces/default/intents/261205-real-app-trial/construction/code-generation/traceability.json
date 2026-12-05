@@ -1,0 +1,21 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": ["FR1.1","FR1.2","FR1.3","FR2.1","FR2.2","FR2.3","FR2.4","FR3.1","FR3.2","FR3.3","FR4.1","NFR1","NFR2","NFR3","NFR4"],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "src/input/entrypoints.ts" },
+    { "id": "FR1.2", "status": "OK", "target": "src/reach/reach.ts" },
+    { "id": "FR1.3", "status": "OK", "target": "test/input.test.ts" },
+    { "id": "FR2.1", "status": "OK", "target": "samples/mastersmith2/entrypoints.yaml" },
+    { "id": "FR2.2", "status": "OK", "target": "samples/mastersmith2/results.md" },
+    { "id": "FR2.3", "status": "OK", "target": "samples/mastersmith2/results.md" },
+    { "id": "FR2.4", "status": "N/A", "target": "止まった箇所も要求に反する結果もなく、直す候補がなかった" },
+    { "id": "FR3.1", "status": "OK", "target": "samples/mastersmith2/results.md" },
+    { "id": "FR3.2", "status": "OK", "target": "samples/mastersmith2/count-lines.ts" },
+    { "id": "FR3.3", "status": "OK", "target": "samples/mastersmith2/results.md" },
+    { "id": "FR4.1", "status": "OK", "target": "samples/mastersmith2/results.md" },
+    { "id": "NFR1", "status": "OK", "target": "samples/mastersmith2/results.md" },
+    { "id": "NFR2", "status": "OK", "target": "src/graph/callGraph.ts" },
+    { "id": "NFR3", "status": "OK", "target": "test/reach.test.ts" },
+    { "id": "NFR4", "status": "OK", "target": "samples/mastersmith2/results.md" }
+  ]
+}
