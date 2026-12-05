@@ -119,8 +119,8 @@
     },
     {
       "id": "NFR2",
-      "status": "Deferred",
-      "target": "build-and-test"
+      "status": "OK",
+      "target": "src/graph/flowIndex.ts"
     },
     {
       "id": "NFR3",
