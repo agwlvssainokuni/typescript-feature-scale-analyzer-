@@ -68,7 +68,7 @@
 
 ### 比べ（BR3）
 
-- [ ] **Step 10**：`samples/mastersmith2/compare.ts` を直す。（BR3.1〜BR3.3、FR3.1〜FR3.4、NFR3）
+- [x] **Step 10**：`samples/mastersmith2/compare.ts` を直す。（BR3.1〜BR3.3、FR3.1〜FR3.4、NFR3）
   - **前の版**：前の版の `scanProject` にも同じ除外を渡す。コミットは今までどおり worktree の HEAD から読む。
   - **数えるもの**：外部の呼び出しの件数、未解決と外部の和、辺の集合の一致、未到達と機能ごとの規模の分数の完全一致。
   - **合否の 5（全件のファイル）**：後の版の CLI を `fsa-out/compare-after/` に動かし、`result/unresolved.json` の件数と `report.md` の未解決の合計を読み比べる。

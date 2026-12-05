@@ -1,29 +1,32 @@
 #!/usr/bin/env node
 /**
- * 前後の比べの補助スクリプト（精度の改善と対象の範囲の指定 FR3.1〜FR3.4、BR3.1〜BR3.5）。
+ * 前後の比べの補助スクリプト（外部から来た値の数え直しと未解決の全件 FR3.1〜FR3.4、BR3.1〜BR3.3）。
  *
  * 使い方：
- *   git worktree add .fsa-baseline b933824        # 前の版を取り出す（.fsa-baseline/ は Git の対象外）
+ *   git worktree add .fsa-baseline b3a09f9        # 前の版（コード生成を始める前のコミット）を取り出す（.fsa-baseline/ は Git の対象外）
  *   node samples/mastersmith2/compare.ts <対象ルート> <エントリポイント定義> [--baseline-dir <前の版のディレクトリ>]
  *
  * - 前の版（既定は <repo>/.fsa-baseline の src）と後の版（<repo>/src）の部品を、動的な import で読み込み、同じ入力を解析する。
  *   前の版の依存（typescript）は上の階層の node_modules から見つかる。
- * - どちらの版も、走査の結果のファイルの一覧（計測の一覧のもと）から同じ除外に当たるファイルを外してから、
- *   規模計測・文脈・呼び出しのグラフ・到達・按分を動かす（後の版の --exclude の段階と同じ意味。BR3.1）。
- *   前の版は --exclude を持たないので一覧から外し、後の版は scanProject に除外のパターンを渡す。
- * - 値の持ち手の呼び出し（呼び出し先の宣言が引数・分割代入の要素・変数・クラスのプロパティのもの）で単位への辺がないものを、
- *   このスクリプトの 1 つの関数（countValueHolderCalls）で、両方の版に同じ定義で数える（BR3.5）。
- * - 結果は Markdown で標準出力に出す。前の版のコミットの ID と使った除外を書き、手元の絶対パスは書かない（BR3.4、NFR3）。
- *   対象ルートには何も書かない（読むだけ）。
+ * - 前の版も --exclude を持つので、両方の版の scanProject に同じ除外のパターンを渡す（走査の段階で外す。BR3.1）。
+ * - 前の版のコミットは引数で受けず、取り出した worktree の HEAD から読んで結果に書く（BR3.1）。
+ * - 両方の版に同じ定義で、未解決の理由ごとの件数、外部の呼び出しの件数、未解決と外部の和、辺の集合、
+ *   src の code の未到達、機能ごとの規模（code）を数える。値の持ち手の呼び出しの数（countValueHolderCalls）も参考に出す。
+ * - 後の版の CLI（fsa analyze）を同じ除外で、出力先を <repo>/fsa-out/compare-after/ にして動かし、
+ *   できた result/unresolved.json の件数と report.md の未解決の合計を読み比べる（合否の 5）。
+ * - 5 つの合否（BR3.2）を判定し、結果は Markdown で標準出力に出す。前の版のコミットの ID と使った除外を書き、
+ *   手元の絶対パスは書かない（BR3.3、NFR3）。対象ルートには何も書かない（読むだけ）。
  */
+import { randomBytes } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
-import { compileGlob, parseExcludePatterns } from "../../src/scan/exclude.ts";
+import { parseExcludePatterns } from "../../src/scan/exclude.ts";
 import { loadEntrypoints } from "../../src/input/entrypoints.ts";
 import type { FeatureSpec } from "../../src/input/entrypoints.ts";
 import { InputError, formatInputIssues } from "../../src/core/errors.ts";
+import { main as runCli } from "../../src/cli.ts";
 
 /** 比べで使う除外（FR3.2）。両方の版に同じものを当てる。 */
 export const COMPARISON_EXCLUDES: readonly string[] = [
@@ -37,6 +40,8 @@ export const COMPARISON_EXCLUDES: readonly string[] = [
 ];
 
 const REPO_ROOT = path.resolve(import.meta.dirname, "..", "..");
+/** 合否の 5 で、後の版の CLI を動かす出力先（mastersmith2 の外。BR3.2）。 */
+const CLI_OUTPUT_DIR = path.join(REPO_ROOT, "fsa-out", "compare-after");
 const UNRESOLVED_ORDER = [
   "RECEIVER_UNKNOWN",
   "AMBIGUOUS",
@@ -203,6 +208,7 @@ interface VersionResult {
   srcCode: number;
   srcUnreachedCode: Frac;
   unresolvedByReason: Map<string, number>;
+  unresolvedCount: number;
   valueHolder: { total: number; withoutEdge: number };
   edges: Set<string>;
   callSiteCount: number;
@@ -212,20 +218,10 @@ interface VersionResult {
   elapsedSeconds: number;
 }
 
-function runVersion(v: Version, root: string, features: readonly FeatureSpec[], withExcludeOption: boolean): VersionResult {
+function runVersion(v: Version, root: string, features: readonly FeatureSpec[]): VersionResult {
   const started = Date.now();
-  const patterns = parseExcludePatterns(COMPARISON_EXCLUDES);
-  const regexes = COMPARISON_EXCLUDES.map(compileGlob);
-  const excluded = (rel: string): boolean => regexes.some((r) => r.test(rel));
-  let scanned: ReturnType<Version["scanProject"]>;
-  if (withExcludeOption) {
-    // 後の版：--exclude と同じ段階で外す（BR2.3）。
-    scanned = v.scanProject(root, patterns);
-  } else {
-    // 前の版：走査の結果の一覧から同じ除外に当たるファイルを外す（プログラムの根には残る）。
-    const s = v.scanProject(root);
-    scanned = { ...s, files: s.files.filter((f) => !excluded(f.relativePath)) };
-  }
+  // 両方の版に、--exclude と同じ段階（走査）で同じ除外を渡す（BR3.1）。
+  const scanned = v.scanProject(root, parseExcludePatterns(COMPARISON_EXCLUDES));
   const measurements = scanned.files.map((f) => {
     try {
       return v.measureFile(f.relativePath, v.readSource(f.absolutePath));
@@ -263,6 +259,7 @@ function runVersion(v: Version, root: string, features: readonly FeatureSpec[], 
     srcCode: srcFiles.reduce((n, m) => n + m.totals.code, 0),
     srcUnreachedCode: srcAllocation.buckets.UNREACHED!.code,
     unresolvedByReason,
+    unresolvedCount: graph.unresolved.length,
     valueHolder: countValueHolderCalls(ctx, graph),
     edges: new Set(graph.callSites.map((c) => `${c.callerSignature} -> ${c.calleeSignature}`)),
     callSiteCount: graph.callSites.length,
@@ -289,9 +286,75 @@ function ratio(f: Frac, total: number): string {
   return `${rounded / 10n}.${rounded % 10n}`;
 }
 
-function lessThan(a: Frac, aTotal: number, b: Frac, bTotal: number): boolean {
-  // a / aTotal < b / bTotal
-  return a.num * b.den * BigInt(bTotal) < b.num * a.den * BigInt(aTotal);
+/** 分数として完全に一致するか（約分の有無によらない）。 */
+function fracEqual(a: Frac, b: Frac): boolean {
+  return a.num * b.den === b.num * a.den;
+}
+
+/** 合否の 5 のために、後の版の CLI を動かした結果。 */
+interface CliCheck {
+  exitCode: number;
+  /** リポジトリの直下からの、実行のディレクトリの相対パス（手元の絶対パスは書かない）。 */
+  runDir: string | undefined;
+  unresolvedFileCount: number | undefined;
+  reportUnresolvedTotal: number | undefined;
+  /** 読めなかったときの理由。 */
+  problem: string | undefined;
+  elapsedSeconds: number;
+}
+
+/** report.md の要確認の、理由ごとの件数の表の合計（未解決がなければ 0）。 */
+function reportUnresolvedTotal(report: string): number {
+  const section = report.split("### 未解決の呼び出し")[1];
+  if (section === undefined) throw new Error("report.md に未解決の呼び出しの節がありません");
+  return section
+    .split("####")[0]!
+    .split("### ")[0]!
+    .split("\n")
+    .filter((l) => /^\| [A-Z_]+ \| \d+ \|$/.test(l))
+    .reduce((n, l) => n + Number(l.split("|")[2]!.trim()), 0);
+}
+
+/**
+ * 後の版の CLI（fsa analyze）を同じ除外で、出力先を fsa-out/compare-after/ にして同じプロセスで動かし、
+ * できた result/unresolved.json の件数と report.md の未解決の合計を読む（合否の 5。BR3.2）。
+ */
+function runAfterCli(rootArg: string, entrypointsArg: string): CliCheck {
+  const started = Date.now();
+  let stdout = "";
+  let stderr = "";
+  const argv = ["analyze", "--project-root", rootArg, "--entrypoints", entrypointsArg, "--output-dir", CLI_OUTPUT_DIR];
+  for (const p of COMPARISON_EXCLUDES) argv.push("--exclude", p);
+  const exitCode = runCli(argv, {
+    stdout: (t) => {
+      stdout += t;
+    },
+    stderr: (t) => {
+      stderr += t;
+    },
+    cwd: process.cwd(),
+    now: () => new Date(),
+    randomBytes: () => randomBytes(4),
+    postAllocate: (r) => r,
+  });
+  const elapsedSeconds = (Date.now() - started) / 1000;
+  const absRunDir = /出力先 (.+)$/m.exec(stdout)?.[1];
+  const result: CliCheck = { exitCode, runDir: undefined, unresolvedFileCount: undefined, reportUnresolvedTotal: undefined, problem: undefined, elapsedSeconds };
+  if (absRunDir === undefined) {
+    // 標準エラーには手元のパスが入りうるので、結果には 1 行目の見出しだけを書く。
+    result.problem = `CLI が最後まで動きませんでした（終了コード ${exitCode}、${stderr.split("\n")[0]!.split("：")[0] ?? ""}）`;
+    return result;
+  }
+  result.runDir = path.relative(REPO_ROOT, absRunDir).split(path.sep).join("/");
+  try {
+    const entries = JSON.parse(fs.readFileSync(path.join(absRunDir, "result", "unresolved.json"), "utf8")) as unknown;
+    if (!Array.isArray(entries)) throw new Error("result/unresolved.json が配列ではありません");
+    result.unresolvedFileCount = entries.length;
+    result.reportUnresolvedTotal = reportUnresolvedTotal(fs.readFileSync(path.join(absRunDir, "report.md"), "utf8"));
+  } catch (e) {
+    result.problem = `結果のファイルを読めませんでした（${(e as Error).name}: ${(e as Error).message.split(REPO_ROOT).join("<repo>")}）`;
+  }
+  return result;
 }
 
 function readBaselineCommit(dir: string): string {
@@ -319,10 +382,10 @@ function readBaselineCommit(dir: string): string {
   return `不明（HEAD が ${head}）`;
 }
 
-function render(before: VersionResult, after: VersionResult, baselineCommit: string): string {
+function render(before: VersionResult, after: VersionResult, baselineCommit: string, cli: CliCheck): string {
   const out: string[] = [];
   const lost = [...before.edges].filter((e) => !after.edges.has(e)).sort();
-  const effective = lessThan(after.srcUnreachedCode, after.srcCode, before.srcUnreachedCode, before.srcCode) && lost.length === 0;
+  const gained = [...after.edges].filter((e) => !before.edges.has(e)).sort();
   out.push("# 前後の比べ（compare.ts の出力）", "");
   out.push(`- 前の版：コミット ${baselineCommit}（前の版のディレクトリ、既定は .fsa-baseline の src）`);
   out.push("- 後の版：作業ツリーの src");
@@ -339,6 +402,8 @@ function render(before: VersionResult, after: VersionResult, baselineCommit: str
   out.push(`| 呼び出し箇所 | ${before.callSiteCount} | ${after.callSiteCount} |`);
   out.push(`| 辺（呼び出し元と呼び出し先の組） | ${before.edges.size} | ${after.edges.size} |`);
   out.push(`| 外部の呼び出し | ${before.externalCallCount} | ${after.externalCallCount} |`);
+  out.push(`| 未解決の呼び出し | ${before.unresolvedCount} | ${after.unresolvedCount} |`);
+  out.push(`| 未解決と外部の和 | ${before.unresolvedCount + before.externalCallCount} | ${after.unresolvedCount + after.externalCallCount} |`);
   out.push(`| 値の持ち手の呼び出し | ${before.valueHolder.total} | ${after.valueHolder.total} |`);
   out.push(`| 値の持ち手の呼び出しで単位への辺がないもの | ${before.valueHolder.withoutEdge} | ${after.valueHolder.withoutEdge} |`);
   out.push(`| 経過時間（秒） | ${before.elapsedSeconds.toFixed(2)} | ${after.elapsedSeconds.toFixed(2)} |`, "");
@@ -363,11 +428,39 @@ function render(before: VersionResult, after: VersionResult, baselineCommit: str
   }
   out.push("");
 
-  out.push(`## 退行の辺（前の版にあって後の版にない辺）：${lost.length} 件`, "");
-  for (const e of lost) out.push(`- ${e}`);
-  if (lost.length > 0) out.push("");
-  out.push(`## 効き目の合否：${effective ? "効き目あり" : "基準を満たさない（原因を結果に記録し、依頼者が判断する）"}`, "");
-  out.push("- 基準：後の版の src の code の未到達の割合が前の版より下がり、退行の辺が 0 件であること（BR3.3）。", "");
+  out.push(`## 辺の違い：前の版にだけある辺 ${lost.length} 件、後の版にだけある辺 ${gained.length} 件`, "");
+  for (const e of lost) out.push(`- 前だけ：${e}`);
+  for (const e of gained) out.push(`- 後だけ：${e}`);
+  if (lost.length + gained.length > 0) out.push("");
+
+  // 5 つの合否（BR3.2）。
+  const noValueBefore = before.unresolvedByReason.get("NO_VALUE_FLOW") ?? 0;
+  const noValueAfter = after.unresolvedByReason.get("NO_VALUE_FLOW") ?? 0;
+  const sameFeatures =
+    before.features.length === after.features.length &&
+    after.features.every((f) => {
+      const b = before.features.find((x) => x.featureId === f.featureId);
+      return b !== undefined && fracEqual(b.code, f.code);
+    });
+  const reachAndSize = before.srcCode === after.srcCode && fracEqual(before.srcUnreachedCode, after.srcUnreachedCode) && sameFeatures;
+  const sumBefore = before.unresolvedCount + before.externalCallCount;
+  const sumAfter = after.unresolvedCount + after.externalCallCount;
+  const fileMatches = cli.problem === undefined && cli.unresolvedFileCount !== undefined && cli.unresolvedFileCount === cli.reportUnresolvedTotal;
+  const checks: [string, boolean, string][] = [
+    ["1. NO_VALUE_FLOW の件数が前の版より少ない", noValueAfter < noValueBefore, `前 ${noValueBefore} 件・後 ${noValueAfter} 件`],
+    ["2. 辺の集合が一致する", lost.length === 0 && gained.length === 0, `前 ${before.edges.size} 件・後 ${after.edges.size} 件、前だけ ${lost.length} 件・後だけ ${gained.length} 件`],
+    ["3. src の code の未到達と機能ごとの規模（code）が分数として完全に一致する", reachAndSize, `未到達 前 ${before.srcUnreachedCode.num}/${before.srcUnreachedCode.den}・後 ${after.srcUnreachedCode.num}/${after.srcUnreachedCode.den}、機能ごとの規模 ${sameFeatures ? "一致" : "不一致"}`],
+    ["4. 未解決の件数と外部の呼び出しの件数の和が一致する", sumBefore === sumAfter, `前 ${before.unresolvedCount}＋${before.externalCallCount}＝${sumBefore}・後 ${after.unresolvedCount}＋${after.externalCallCount}＝${sumAfter}`],
+    [
+      "5. 後の版の CLI の result/unresolved.json の件数が report.md の未解決の合計と一致する",
+      fileMatches,
+      cli.problem ?? `unresolved.json ${cli.unresolvedFileCount} 件・report.md ${cli.reportUnresolvedTotal} 件（実行のディレクトリ ${cli.runDir}、終了コード ${cli.exitCode}、${cli.elapsedSeconds.toFixed(2)} 秒）`,
+    ],
+  ];
+  out.push("## 合否（BR3.2）", "", "| 基準 | 判定 | 値 |", "|---|---|---|");
+  for (const [label, ok, detail] of checks) out.push(`| ${label} | ${ok ? "合格" : "不合格"} | ${detail} |`);
+  const all = checks.every(([, ok]) => ok);
+  out.push("", `総合：${all ? "合格（5 つすべてを満たす）" : "基準を満たさないものがある（原因を結果に記録し、依頼者が判断する）"}`, "");
   return out.join("\n");
 }
 
@@ -385,16 +478,17 @@ async function main(argv: readonly string[]): Promise<number> {
   }
   if (!fs.existsSync(path.join(baselineDir, "src", "cli.ts"))) {
     process.stderr.write(
-      "前の版が見つかりません。リポジトリの直下で git worktree add .fsa-baseline b933824 を実行して取り出すか、--baseline-dir で前の版のディレクトリを指定してください。\n",
+      "前の版が見つかりません。リポジトリの直下で git worktree add .fsa-baseline b3a09f9 を実行して取り出すか、--baseline-dir で前の版のディレクトリを指定してください。\n",
     );
     return 1;
   }
   try {
     const root = path.resolve(args[0]!);
     const definition = loadEntrypoints(path.resolve(args[1]!), args[1]!);
-    const before = runVersion(await loadVersion(baselineDir), root, definition.features, false);
-    const after = runVersion(await loadVersion(REPO_ROOT), root, definition.features, true);
-    process.stdout.write(render(before, after, readBaselineCommit(baselineDir)));
+    const before = runVersion(await loadVersion(baselineDir), root, definition.features);
+    const after = runVersion(await loadVersion(REPO_ROOT), root, definition.features);
+    const cli = runAfterCli(root, path.resolve(args[1]!));
+    process.stdout.write(render(before, after, readBaselineCommit(baselineDir), cli));
     return 0;
   } catch (e) {
     if (e instanceof InputError) {
