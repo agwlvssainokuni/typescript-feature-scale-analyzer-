@@ -6,8 +6,17 @@ import type { ScannedProject } from "../scan/project.ts";
 import { createSourceFile, lineOfPosition, scriptKindOf } from "../measure/lines.ts";
 import { nodeKey } from "../measure/units.ts";
 import type { ClassInfo, FileMeasurement, Unit } from "../measure/units.ts";
+import { FLOW_MAX_CANDIDATES, FlowIndex } from "./flowIndex.ts";
 
-export type UnresolvedReason = "RECEIVER_UNKNOWN" | "AMBIGUOUS" | "NO_IMPLEMENTATION" | "DYNAMIC" | "RESOLVER_ERROR";
+export type UnresolvedReason =
+  | "RECEIVER_UNKNOWN"
+  | "AMBIGUOUS"
+  | "NO_IMPLEMENTATION"
+  | "DYNAMIC"
+  | "RESOLVER_ERROR"
+  | "NO_VALUE_FLOW"
+  | "PARTIAL_FLOW"
+  | "FLOW_LIMIT";
 
 /** 理由の宣言の順（report.md の並びに使う）。 */
 export const UNRESOLVED_REASONS: readonly UnresolvedReason[] = [
@@ -16,7 +25,13 @@ export const UNRESOLVED_REASONS: readonly UnresolvedReason[] = [
   "NO_IMPLEMENTATION",
   "DYNAMIC",
   "RESOLVER_ERROR",
+  "NO_VALUE_FLOW",
+  "PARTIAL_FLOW",
+  "FLOW_LIMIT",
 ];
+
+/** 実装へ広げる対象の宣言の種類（rules.md の「宣言の種類と集め方」の表の行。BR1.1）。 */
+export type ExpansionTargetKind = "INTERFACE_MEMBER" | "TYPE_MEMBER" | "VALUE_HOLDER" | "ABSTRACT_METHOD" | "OVERRIDDEN_METHOD";
 
 export type CallKind = "CALL" | "NEW" | "JSX" | "REFERENCE";
 
@@ -51,7 +66,12 @@ export interface CallGraph {
 export type Resolution =
   | { kind: "UNIT"; unit: Unit }
   | { kind: "EXTERNAL" }
-  | { kind: "UNRESOLVED"; reason: UnresolvedReason };
+  | { kind: "UNRESOLVED"; reason: UnresolvedReason }
+  /**
+   * 実装へ広げた結果（BR1.5・BR1.6）。units の各単位へ同じ位置の辺を作り、external を外部の呼び出しに数え、
+   * reason があれば未解決も 1 件記録する（PARTIAL_FLOW は辺を作ったうえで記録する）。
+   */
+  | { kind: "EXPANDED"; units: Unit[]; external: number; reason: UnresolvedReason | undefined };
 
 /** 型チェッカーと、宣言から単位を引く索引。 */
 export interface AnalysisContext {
@@ -160,9 +180,14 @@ function rootIdentifier(e: ts.Expression): ts.Identifier | undefined {
 
 export class Resolver {
   private readonly ctx: AnalysisContext;
+  /** 値の流れと継承の索引。ないとき（ルートの読み取り）は実装へ広げない。 */
+  private readonly flow: FlowIndex | undefined;
+  /** 相対パス → そのファイルの単位（候補を含むいちばん内側の単位を探すため）。 */
+  private unitsByFile: Map<string, Unit[]> | undefined;
 
-  constructor(ctx: AnalysisContext) {
+  constructor(ctx: AnalysisContext, flow?: FlowIndex) {
     this.ctx = ctx;
+    this.flow = flow;
   }
 
   private isTargetSourceFile(sf: ts.SourceFile): boolean {
@@ -240,7 +265,14 @@ export class Resolver {
           ? e.argumentExpression
           : e;
       const symbol = this.symbolAt(nameNode);
-      const byDecl = symbol?.declarations && symbol.declarations.length > 0 ? this.fromDeclarations(symbol.declarations, mode) : undefined;
+      const decls = symbol?.declarations ?? [];
+      const byDecl = decls.length > 0 ? this.fromDeclarations(decls, mode) : undefined;
+      // 実装へ広げる（BR1.1）：宣言が単位に当たるかの判定の後、型が any かの判定の前に置く。
+      // 受け口の宣言があれば、値の型が any でも値の流れで集める。本体のある親のメソッドは、上書きする子があれば広げる。
+      if (this.flow && decls.length > 0) {
+        const expanded = this.expand(decls, mode);
+        if (expanded) return expanded;
+      }
       // 宣言が単位に当たれば、値の型によらずその単位（memo で包んだものは、取り込み先がなければ型が any になる）。
       if (byDecl?.kind === "UNIT") return byDecl;
       // any の値の呼び出しは、受け手や呼び出し先が決まらない。
@@ -250,6 +282,120 @@ export class Resolver {
     } catch {
       return { kind: "UNRESOLVED", reason: "RESOLVER_ERROR" };
     }
+  }
+
+  /** 宣言が実装へ広げる対象なら、その種類（BR1.1 の表）。対象でなければ undefined。 */
+  private targetKindOf(decl: ts.Declaration, mode: "CALL" | "NEW" | "JSX"): ExpansionTargetKind | undefined {
+    const flow = this.flow!;
+    // プロジェクトのソース（対象のファイルか除外したファイル）の宣言だけを広げる（外部の依存の中は範囲外）。
+    if (flow.slotKey(decl) === undefined) return undefined;
+    if (ts.isPropertySignature(decl) || ts.isMethodSignature(decl)) {
+      if (ts.isInterfaceDeclaration(decl.parent)) return "INTERFACE_MEMBER";
+      if (ts.isTypeLiteralNode(decl.parent)) return "TYPE_MEMBER";
+      return undefined;
+    }
+    if (ts.isMethodDeclaration(decl) && (ts.isClassDeclaration(decl.parent) || ts.isClassExpression(decl.parent))) {
+      const mods = ts.getModifiers(decl) ?? [];
+      if (mods.some((m) => m.kind === ts.SyntaxKind.StaticKeyword)) return undefined;
+      const abstract = mods.some((m) => m.kind === ts.SyntaxKind.AbstractKeyword);
+      const ambient = (ts.getModifiers(decl.parent) ?? []).some((m) => m.kind === ts.SyntaxKind.DeclareKeyword);
+      if (decl.body === undefined) return abstract || ambient ? "ABSTRACT_METHOD" : undefined;
+      // 本体のあるメソッド：ソースに上書きする子があるときだけ広げる。
+      if (!flow.hasDescendants(decl.parent)) return undefined;
+      return flow.implementationsOf(decl).some((impl) => impl !== decl) ? "OVERRIDDEN_METHOD" : undefined;
+    }
+    if (ts.isParameter(decl) || ts.isBindingElement(decl) || ts.isVariableDeclaration(decl) || ts.isPropertyDeclaration(decl)) {
+      // 単位に当たる変数（`const f = () => {}`）は今までどおり。
+      if (this.declTarget(decl, mode).kind === "UNIT") return undefined;
+      if (!ts.isIdentifier(decl.name)) return undefined;
+      // 外部の依存の型のメンバーだけを受け口に持つ分割代入の要素は、今までどおり外部とする（外部の中は範囲外）。
+      if (ts.isBindingElement(decl)) {
+        const { keys, external } = flow.slotKeysOf(decl);
+        if (external && keys.length <= 1 && !decl.initializer) return undefined;
+      }
+      return "VALUE_HOLDER";
+    }
+    return undefined;
+  }
+
+  /** 候補の実装を含むいちばん内側の単位（BR1.4）。除外したファイルや単位の外なら undefined（外部として数える）。 */
+  private unitOfCandidate(c: ts.Node, mode: "CALL" | "NEW" | "JSX"): Unit | undefined {
+    const rel = this.ctx.relativeByFileName.get(normalizeFileName(c.getSourceFile().fileName));
+    if (rel === undefined) return undefined;
+    const key = nodeKey(rel, c);
+    if (ts.isClassDeclaration(c) || ts.isClassExpression(c)) {
+      // クラスが値として流れ込んだときは、new ならコンストラクタ、JSX なら render の単位。
+      const member = this.ctx.classByDeclaration.get(key)?.members.get(mode === "JSX" ? "render" : "constructor");
+      return mode === "CALL" ? undefined : member;
+    }
+    const direct = this.ctx.unitByDeclaration.get(key);
+    if (direct) return direct;
+    if (!this.unitsByFile) {
+      this.unitsByFile = new Map(this.ctx.sourceFiles.map((s) => [s.relativePath, s.measurement.units]));
+    }
+    const pos = c.getStart();
+    let best: Unit | undefined;
+    for (const u of this.unitsByFile.get(rel) ?? []) {
+      if (u.startPos <= pos && pos < u.endPos && (!best || u.startPos > best.startPos || (u.startPos === best.startPos && u.endPos < best.endPos))) best = u;
+    }
+    return best;
+  }
+
+  /**
+   * 実装へ広げる（BR1.1〜BR1.6）。広げる対象の宣言が 1 つもなければ undefined（今までどおり）。
+   * 宣言が複数なら、宣言ごとに集めた候補の和を取る。単位に当たる宣言は今までの辺として残す。
+   */
+  private expand(decls: readonly ts.Declaration[], mode: "CALL" | "NEW" | "JSX"): Resolution | undefined {
+    const flow = this.flow!;
+    const targets: { decl: ts.Declaration; kind: ExpansionTargetKind }[] = [];
+    const baseline = new Set<Unit>();
+    let unknown = false;
+    for (const d of decls) {
+      const kind = this.targetKindOf(d, mode);
+      const t = this.declTarget(d, mode);
+      if (kind) targets.push({ decl: d, kind });
+      // 単位に当たる宣言（本体のある親のメソッドを含む）は今までの辺。それ以外の対象でない宣言は、出どころが不明の分とする。
+      if (t.kind === "UNIT") baseline.add(t.unit);
+      else if (!kind) unknown = true;
+    }
+    if (targets.length === 0) return undefined;
+
+    const candidates = new Set<ts.Node>();
+    let limit = false;
+    let inheritanceOnly = true;
+    for (const { decl, kind } of targets) {
+      if (kind === "INTERFACE_MEMBER" || kind === "TYPE_MEMBER" || kind === "VALUE_HOLDER") {
+        const { keys, external } = flow.slotKeysOf(decl);
+        if (external) unknown = true;
+        const r = flow.traceSlots(keys);
+        for (const c of r.candidates) candidates.add(c);
+        unknown ||= r.unknown;
+        limit ||= r.limit;
+      }
+      if (kind === "INTERFACE_MEMBER" || kind === "ABSTRACT_METHOD" || kind === "OVERRIDDEN_METHOD") {
+        for (const impl of flow.implementationsOf(decl)) candidates.add(impl);
+      }
+      if (kind === "TYPE_MEMBER" || kind === "VALUE_HOLDER") inheritanceOnly = false;
+    }
+
+    const units = new Set<Unit>(baseline);
+    let externalCandidates = 0;
+    for (const c of candidates) {
+      const u = this.unitOfCandidate(c, mode);
+      if (u) units.add(u);
+      else externalCandidates += 1;
+    }
+    const sorted = (s: Iterable<Unit>): Unit[] => [...s].sort((a, b) => compareStrings(a.signature, b.signature));
+    // 上限：広げた候補への辺は作らず、今までの辺だけを残す（BR1.6）。
+    if (limit || units.size > FLOW_MAX_CANDIDATES) {
+      return { kind: "EXPANDED", units: sorted(baseline), external: 0, reason: "FLOW_LIMIT" };
+    }
+    const partial = unknown ? "PARTIAL_FLOW" : undefined;
+    if (units.size > 0) return { kind: "EXPANDED", units: sorted(units), external: externalCandidates, reason: partial };
+    // 候補はあるが、すべてが除外したファイルか単位の外：外部の呼び出し 1 件。
+    if (candidates.size > 0) return { kind: "EXPANDED", units: [], external: 1, reason: partial };
+    // 候補が 0：継承だけの対象か、実装も流れ込みもないインターフェースのメンバーなら NO_IMPLEMENTATION、それ以外は NO_VALUE_FLOW。
+    return { kind: "EXPANDED", units: [], external: 0, reason: inheritanceOnly && !unknown ? "NO_IMPLEMENTATION" : "NO_VALUE_FLOW" };
   }
 
   /** 呼び出し先の式（JSX のタグなど）の宣言が --exclude で外したファイルにあれば、その相対パス（BR2.5）。 */
@@ -323,7 +469,8 @@ function ownerOf(units: readonly Unit[], pos: number): Unit | undefined {
  * excludedNodeKeys の節（ルートの定義の element の JSX）の中は数えない。
  */
 export function buildCallGraph(ctx: AnalysisContext, excludedNodeKeys: ReadonlySet<string>): CallGraph {
-  const resolver = new Resolver(ctx);
+  // 流れ込む場所と継承の索引は、呼び出しのグラフを作る前に 1 度だけ作る（BR1.9）。
+  const resolver = new Resolver(ctx, FlowIndex.build(ctx));
   const callSites: CallSite[] = [];
   const unresolved: UnresolvedCall[] = [];
   let externalCallCount = 0;
@@ -336,15 +483,25 @@ export function buildCallGraph(ctx: AnalysisContext, excludedNodeKeys: ReadonlyS
     const record = (caller: Unit, at: ts.Node, r: Resolution, kind: CallKind, exprNode: ts.Node): void => {
       const pos = at.getStart(sf);
       const line = lineOfPosition(lines, pos);
-      if (r.kind === "UNIT") {
+      const edge = (unit: Unit): void => {
         callSites.push({
           callerSignature: caller.signature,
-          calleeSignature: r.unit.signature,
+          calleeSignature: unit.signature,
           relativePath,
           line,
           column: pos - lines.starts[line - 1]! + 1,
           kind,
         });
+      };
+      if (r.kind === "UNIT") {
+        edge(r.unit);
+      } else if (r.kind === "EXPANDED") {
+        // 候補ごとに同じ位置の辺を作り（FR1.5）、単位にならない候補を外部に数え、理由があれば未解決も記録する（BR1.5）。
+        for (const u of r.units) edge(u);
+        externalCallCount += r.external;
+        if (r.reason !== undefined) {
+          unresolved.push({ callerSignature: caller.signature, expression: expressionText(exprNode, sf), reason: r.reason, relativePath, line });
+        }
       } else if (r.kind === "EXTERNAL") {
         externalCallCount += 1;
       } else {
@@ -385,6 +542,7 @@ export function buildCallGraph(ctx: AnalysisContext, excludedNodeKeys: ReadonlyS
       a.line - b.line ||
       a.column - b.column ||
       compareStrings(a.calleeSignature, b.calleeSignature) ||
+      compareStrings(a.callerSignature, b.callerSignature) ||
       compareStrings(a.kind, b.kind),
   );
   unresolved.sort(

@@ -4,6 +4,12 @@
 ## Interpretations
 <!-- example: 2026-05-29T10:14:32Z — chose REST over GraphQL; the consuming team only needs CRUD, revisit if subscriptions land -->
 
+- 2026-12-05T14:20:00Z — 広げる対象は、宣言がプロジェクトのソース（対象のファイルか除外したファイル）にあるものだけとした。外部の依存（node_modules・.d.ts）の型のメンバーは今までどおり外部（要求の範囲外「外部のライブラリの中の実装への広げ」）。分割代入の要素で受け口が外部の型のメンバーだけのものも、今までどおり外部とした
+- 2026-12-05T14:20:00Z — 宣言が複数で、広げる対象でも単位でもない宣言（外部の型のメンバーなど）が混ざるときは、その分を出どころ不明として数えた（候補があれば PARTIAL_FLOW）
+- 2026-12-05T14:20:00Z — 値として流れ込んだクラスは、new ならコンストラクタ、JSX なら render の単位に結び付け、呼び出しなら外部とした（今までの declTarget と同じ扱い）
+- 2026-12-05T14:20:00Z — 「単位の候補が 1 つ以上」の行の「その分」の外部の数は、単位にならない候補の実装の数とした。値の流れで局所の関数（呼び出し元の単位の中）に届いたときは、呼び出し元の単位自身への辺になる（BR1.4 のいちばん内側の単位）
+- 2026-12-05T14:20:00Z — 既知の包みの見分けは、呼び出し先の名前（useCallback・memo・forwardRef と React.<名前>）だけで行い、取り込み元が react かは見ない
+
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
 

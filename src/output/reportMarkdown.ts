@@ -3,7 +3,8 @@ import type { AllocationResult, Bucket, Reconciliation } from "../allocation/all
 import { displayValue, formatHundredths, sanitize, tableCell } from "../core/display.ts";
 import type { FractionTriple } from "../core/fraction.ts";
 import { UNRESOLVED_REASONS } from "../graph/callGraph.ts";
-import type { UnresolvedCall } from "../graph/callGraph.ts";
+import type { UnresolvedCall, UnresolvedReason } from "../graph/callGraph.ts";
+import { FLOW_MAX_CANDIDATES, FLOW_MAX_RETURN, FLOW_MAX_VIA } from "../graph/flowIndex.ts";
 import { describeWarning } from "../reach/reach.ts";
 import type { EntryPointWarning } from "../reach/reach.ts";
 import { formatStartedAt, writeNewFile } from "./runDirectory.ts";
@@ -33,6 +34,13 @@ const BUCKET_LABEL: Record<Bucket, string> = {
   UNREACHED: "未到達（UNREACHED）",
   UNATTRIBUTED: "未帰属（UNATTRIBUTED）",
   UNPARSED: "解析不可（UNPARSED）",
+};
+
+/** 実装へ広げたことで加わった理由の説明（要確認の節で、理由の見出しの下に書く）。 */
+const REASON_NOTES: Partial<Record<UnresolvedReason, string>> = {
+  NO_VALUE_FLOW: "呼び出し先（引数・変数・プロパティ・型のメンバーなど）へ関数の値が流れ込む場所が、ソースの中に見つからないか、出どころがすべてたどれなかった呼び出しです。辺は作っていません。",
+  PARTIAL_FLOW: "見つかった候補の単位への辺は作りました（到達に入っています）。ただし流れ込む値の一部の出どころがたどれなかったので、ほかの呼び出し先がある可能性があります。",
+  FLOW_LIMIT: `値の流れのたどりが上限（経由 ${FLOW_MAX_VIA} 段・戻り値 ${FLOW_MAX_RETURN} 段・候補 ${FLOW_MAX_CANDIDATES} 件）に当たった呼び出しです。広げた候補への辺は作らず、今までの辺だけを残しました。`,
 };
 
 const LINE_ROWS = [
@@ -165,6 +173,8 @@ export function renderReport(m: ReportModel): string {
       const list = m.unresolved.filter((u) => u.reason === reason);
       if (list.length === 0) continue;
       push(`#### ${reason}（${list.length} 件）`, "");
+      const note = REASON_NOTES[reason];
+      if (note !== undefined) push(note, "");
       push(...header(["ファイル", "行", "呼び出し元", "式"], ["l", "r", "l", "l"]));
       for (const u of list.slice(0, MAX_UNRESOLVED_PER_REASON)) {
         push(row([tableCell(u.relativePath), u.line, tableCell(u.callerSignature), tableCell(u.expression)]));
@@ -202,6 +212,7 @@ export function renderReport(m: ReportModel): string {
     "- 行の分類：各物理行（LF・CRLF・CR で区切る）を、コメントの外に空白でない文字があれば code、コメントの中にだけあれば comment、どちらもなければ blank とします。文字列・テンプレートリテラル・正規表現・JSX のテキストの中の `//` はコメントとみなしません。",
     "- 行の帰属：各行を、単位（名前のある最上位の関数・クラスのメンバー・memo と forwardRef で包んだ関数・既定のエクスポート）の中、単位の外、未帰属のどれか 1 つに振り分けます。コメント行と空行は直後のコードに属し、ファイル末尾のものは未帰属です。",
     "- 呼び出しのグラフ：TypeScript のコンパイラ API の型チェッカーで呼び出し先を決めます（呼び出し・new・JSX の要素・呼び出しの引数と JSX の属性の値にある単位の参照）。ルートの定義の element の JSX は呼び出し箇所に数えず、起点の決定にだけ使います。",
+    `- 実装へ広げる：呼び出し先がインターフェース・型のメンバー、引数・分割代入の要素・変数・クラスのプロパティ、abstract のメソッド、子のクラスに上書きのあるメソッドのときは、ソースの中でその場所へ実際に流れ込む関数の値（代入・引数・JSX の属性・戻り値）と、implements・extends の子のクラスの実装を候補にし、それを含む単位へ辺を作ります（上限は経由 ${FLOW_MAX_VIA} 段・戻り値 ${FLOW_MAX_RETURN} 段・候補 ${FLOW_MAX_CANDIDATES} 件）。`,
     `- 按分の方式：${ALLOCATION_MODE}。単位の行は到達した機能の数で等分し、単位の外の行はそのファイルの単位の行が各行き先に入った比率で、行の種類ごとに分けます。値は正確な分数で計算し、表示のときだけ小数第 2 位で四捨五入（HALF_UP）します。`,
     `- 外部の呼び出し（対象のファイルの外の宣言・単位でないもの）：${m.externalCallCount} 件（到達にも未解決にも使いません）`,
   );
