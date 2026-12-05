@@ -1,0 +1,23 @@
+{
+  "name": "typescript-feature-scale-analyzer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TypeScript のプログラムの機能ごとのコード規模を数える fsa の PoC",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "bin": {
+    "fsa": "src/cli.ts"
+  },
+  "scripts": {
+    "fsa": "node src/cli.ts",
+    "test": "node --test test/core.test.ts test/input.test.ts test/scan.test.ts test/measure.test.ts test/graph.test.ts test/reach.test.ts test/allocation.test.ts test/e2e.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "typescript": "6.0.3",
+    "yaml": "2.9.1"
+  }
+}

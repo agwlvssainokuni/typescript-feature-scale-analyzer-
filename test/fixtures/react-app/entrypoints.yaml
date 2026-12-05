@@ -1,0 +1,10 @@
+schemaVersion: "1.0"
+features:
+  - featureId: ORDERS
+    description: 受注一覧
+    routes:
+      - path: /orders
+  - featureId: CUSTOMERS
+    description: 顧客一覧
+    routes:
+      - path: /customers/

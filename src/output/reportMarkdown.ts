@@ -1,0 +1,203 @@
+import { ALLOCATION_MODE, BUCKETS } from "../allocation/allocate.ts";
+import type { AllocationResult, Bucket, Reconciliation } from "../allocation/allocate.ts";
+import { displayValue, formatHundredths, sanitize, tableCell } from "../core/display.ts";
+import type { FractionTriple } from "../core/fraction.ts";
+import { UNRESOLVED_REASONS } from "../graph/callGraph.ts";
+import type { UnresolvedCall } from "../graph/callGraph.ts";
+import type { EntryPointWarning } from "../reach/reach.ts";
+import { formatStartedAt, writeNewFile } from "./runDirectory.ts";
+
+export const TOOL_VERSION = "0.1.0";
+export const MAX_UNRESOLVED_PER_REASON = 50;
+
+export interface ReportModel {
+  runId: string;
+  startedAt: Date;
+  /** featureId から説明へ。 */
+  descriptions: ReadonlyMap<string, string | undefined>;
+  allocation: AllocationResult;
+  reconciliation: Reconciliation;
+  unresolved: readonly UnresolvedCall[];
+  /** 相対パスの辞書順。 */
+  unparsedFiles: readonly { relativePath: string; reason: string }[];
+  warnings: readonly EntryPointWarning[];
+  externalCallCount: number;
+}
+
+const BUCKET_LABEL: Record<Bucket, string> = {
+  UNREACHED: "未到達（UNREACHED）",
+  UNATTRIBUTED: "未帰属（UNATTRIBUTED）",
+  UNPARSED: "解析不可（UNPARSED）",
+};
+
+const LINE_ROWS = [
+  ["code", "code"],
+  ["comment", "comment"],
+  ["blank", "blank"],
+] as const;
+
+function row(cells: readonly (string | number)[]): string {
+  return `| ${cells.join(" | ")} |`;
+}
+
+function header(cells: readonly string[], align: readonly ("l" | "r")[]): string[] {
+  return [row(cells), row(align.map((a) => (a === "r" ? "---:" : "---")))];
+}
+
+/** `report.md` の中身（日本語、UTF-8、LF）。実行 ID と開始時刻の行だけが実行ごとに変わる。 */
+export function renderReport(m: ReportModel): string {
+  const out: string[] = [];
+  const rec = m.reconciliation;
+  const push = (...lines: string[]): void => {
+    out.push(...lines);
+  };
+
+  push("# 機能別のコード規模", "");
+  push(`- 実行 ID：${m.runId}`);
+  push(`- ツールの版：${TOOL_VERSION}`);
+  push(`- 開始時刻（UTC）：${formatStartedAt(m.startedAt)}`);
+  push(`- 按分方式：${ALLOCATION_MODE}`);
+  push(`- 診断：未解決の呼び出し ${m.unresolved.length} 件、解析不可のファイル ${m.unparsedFiles.length} 件`, "");
+
+  // 1. 総量の整合
+  push("## 1. 総量の整合", "");
+  push("code・comment・blank のそれぞれで「各機能の合計 ＋ 未到達・未帰属・解析不可の枠 ＝ 全体総量」を、丸める前の正確な分数で確かめます。差がすべて 0 なら OK です。", "");
+  push(...header(["行の種類", "全体総量", "行き先の合計", "差", "判定"], ["l", "r", "r", "r", "l"]));
+  for (const [key, label] of LINE_ROWS) {
+    const d = rec.diff[key];
+    push(row([label, rec.grandTotals[key], displayValue(rec.targetsTotal[key]), d.toString(), d.isZero() ? "OK" : "NG"]));
+  }
+  push("", `総合の判定：${rec.status}`, "");
+  if (rec.status === "NG") {
+    push("### 行き先ごとの合計（正確な値）", "");
+    push(...header(["行き先", "code", "comment", "blank"], ["l", "r", "r", "r"]));
+    for (const t of rec.sumOfTargets) {
+      const name = t.target === "FEATURE" ? tableCell(t.featureId) : t.bucket!;
+      push(row([name, t.total.code.toString(), t.total.comment.toString(), t.total.blank.toString()]));
+    }
+    push("");
+  }
+  if (rec.displayRoundingNotes.length > 0) {
+    push("表示の値は小数第 2 位で四捨五入しているため、表示の値の和が全体総量と違う行の種類があります（整合の判定には正確な値を使っています）。", "");
+    push(...header(["行の種類", "表示上の合計", "全体総量", "差"], ["l", "r", "r", "r"]));
+    for (const n of rec.displayRoundingNotes) {
+      push(row([n.lineClass, formatHundredths(n.displayedSumHundredths), n.total, formatHundredths(n.diffHundredths)]));
+    }
+    push("");
+  }
+
+  // 2. 機能別の規模
+  push("## 2. 機能別の規模", "");
+  push(
+    "機能ごとの規模と内訳です。直接到達はその機能だけが到達した単位の行、按分で受け取った分は複数の機能が到達した単位の行の等分と単位の外の行の比率の分、暗黙の紐づけはこの版では常に 0 です。表の値は小数第 2 位で四捨五入した表示の値です。",
+    "",
+  );
+  if (m.allocation.features.length === 0) {
+    push("機能はありません。", "");
+  } else {
+    push(
+      ...header(
+        ["機能", "説明", "code", "comment", "blank", "直接到達（code）", "按分で受け取った分（code）", "暗黙の紐づけ（code）", "到達した単位"],
+        ["l", "l", "r", "r", "r", "r", "r", "r", "r"],
+      ),
+    );
+    for (const f of m.allocation.features) {
+      push(
+        row([
+          tableCell(f.featureId),
+          tableCell(m.descriptions.get(f.featureId) ?? ""),
+          displayValue(f.total.code),
+          displayValue(f.total.comment),
+          displayValue(f.total.blank),
+          displayValue(f.direct.code),
+          displayValue(f.allocated.code),
+          displayValue(f.implicit.code),
+          f.reachedUnitCount,
+        ]),
+      );
+    }
+    push("", "### 内訳（正確な値）", "");
+    push("各行で「直接到達 ＋ 按分で受け取った分 ＋ 暗黙の紐づけ ＝ 規模」が成り立ちます。", "");
+    push(...header(["機能", "行の種類", "規模", "直接到達", "按分で受け取った分", "暗黙の紐づけ"], ["l", "l", "r", "r", "r", "r"]));
+    for (const f of m.allocation.features) {
+      for (const [key, label] of LINE_ROWS) {
+        push(row([tableCell(f.featureId), label, f.total[key].toString(), f.direct[key].toString(), f.allocated[key].toString(), f.implicit[key].toString()]));
+      }
+    }
+    push("");
+  }
+
+  // 3. 未到達・未帰属・解析不可の枠
+  push("## 3. 未到達・未帰属・解析不可の枠", "");
+  push("未到達はどの機能も到達しない単位の行とその比率の分の単位の外の行、未帰属はファイル末尾のコメント・空行などどの単位にも単位の外のコードにも属さない行、解析不可は構文解析できなかったファイルのすべての行です。", "");
+  push(...header(["枠", "code", "comment", "blank", "code（正確な値）", "comment（正確な値）", "blank（正確な値）"], ["l", "r", "r", "r", "r", "r", "r"]));
+  for (const b of BUCKETS) {
+    const t: FractionTriple = m.allocation.buckets[b];
+    push(row([BUCKET_LABEL[b], displayValue(t.code), displayValue(t.comment), displayValue(t.blank), t.code.toString(), t.comment.toString(), t.blank.toString()]));
+  }
+  push("");
+
+  // 4. 要確認
+  push("## 4. 要確認", "");
+  push("### 未解決の呼び出し", "");
+  if (m.unresolved.length === 0) {
+    push("未解決の呼び出しはありません。", "");
+  } else {
+    push(...header(["理由", "件数"], ["l", "r"]));
+    for (const reason of UNRESOLVED_REASONS) {
+      const n = m.unresolved.filter((u) => u.reason === reason).length;
+      if (n > 0) push(row([reason, n]));
+    }
+    push("");
+    for (const reason of UNRESOLVED_REASONS) {
+      const list = m.unresolved.filter((u) => u.reason === reason);
+      if (list.length === 0) continue;
+      push(`#### ${reason}（${list.length} 件）`, "");
+      push(...header(["ファイル", "行", "呼び出し元", "式"], ["l", "r", "l", "l"]));
+      for (const u of list.slice(0, MAX_UNRESOLVED_PER_REASON)) {
+        push(row([tableCell(u.relativePath), u.line, tableCell(u.callerSignature), tableCell(u.expression)]));
+      }
+      push("");
+      if (list.length > MAX_UNRESOLVED_PER_REASON) {
+        push(`ほかに ${list.length - MAX_UNRESOLVED_PER_REASON} 件あります（この版では一覧のファイルを出しません）。`, "");
+      }
+    }
+  }
+  push("### 解析できなかったファイル", "");
+  if (m.unparsedFiles.length === 0) {
+    push("解析できなかったファイルはありません。", "");
+  } else {
+    push(...header(["ファイル", "理由"], ["l", "l"]));
+    for (const f of m.unparsedFiles) push(row([tableCell(f.relativePath), tableCell(f.reason)]));
+    push("");
+  }
+  push("### 起点が見つからなかった機能", "");
+  if (m.warnings.length === 0) {
+    push("起点が見つからなかった機能はありません。", "");
+  } else {
+    push(...header(["機能", "パス", "理由"], ["l", "l", "l"]));
+    for (const w of m.warnings) {
+      const why = w.reason === "NO_ROUTE" ? "パスに一致するルートがありません" : "ルートの element が単位に当たりません";
+      push(row([tableCell(w.featureId), tableCell(w.path), why]));
+    }
+    push("");
+  }
+
+  // 5. 算出方法
+  push("## 5. 算出方法", "");
+  push(
+    "- 行の分類：各物理行（LF・CRLF・CR で区切る）を、コメントの外に空白でない文字があれば code、コメントの中にだけあれば comment、どちらもなければ blank とします。文字列・テンプレートリテラル・正規表現・JSX のテキストの中の `//` はコメントとみなしません。",
+    "- 行の帰属：各行を、単位（名前のある最上位の関数・クラスのメンバー・memo と forwardRef で包んだ関数・既定のエクスポート）の中、単位の外、未帰属のどれか 1 つに振り分けます。コメント行と空行は直後のコードに属し、ファイル末尾のものは未帰属です。",
+    "- 呼び出しのグラフ：TypeScript のコンパイラ API の型チェッカーで呼び出し先を決めます（呼び出し・new・JSX の要素・呼び出しの引数と JSX の属性の値にある単位の参照）。ルートの定義の element の JSX は呼び出し箇所に数えず、起点の決定にだけ使います。",
+    `- 按分の方式：${ALLOCATION_MODE}。単位の行は到達した機能の数で等分し、単位の外の行はそのファイルの単位の行が各行き先に入った比率で、行の種類ごとに分けます。値は正確な分数で計算し、表示のときだけ小数第 2 位で四捨五入（HALF_UP）します。`,
+    `- 外部の呼び出し（対象のファイルの外の宣言・単位でないもの）：${m.externalCallCount} 件（到達にも未解決にも使いません）`,
+    `- ツールの版：${sanitize(TOOL_VERSION)}`,
+    "",
+  );
+
+  return out.join("\n");
+}
+
+export function writeReport(runDir: string, model: ReportModel): void {
+  writeNewFile(runDir, "report.md", renderReport(model));
+}
