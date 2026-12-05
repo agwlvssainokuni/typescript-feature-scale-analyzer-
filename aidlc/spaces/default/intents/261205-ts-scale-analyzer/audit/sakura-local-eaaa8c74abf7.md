@@ -1463,3 +1463,383 @@
 **Answer Mode**: guide (reused from intent-capture)
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T11:06:24Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T11:06:30Z
+**Event**: DECISION_RECORDED
+**Stage**: requirements-analysis
+**Decision**: Q1-Q4
+**Options**: Q1: A. セレクタで指定,Q1: B. ルートで指定,Q1: C. 両方,Q1: D. Not yet defined,Q2: A. 数える,Q2: B. 数えない,Q2: C. Not yet defined,Q3: A. 最小の一本,Q3: B. ＋基盤・CALL_COUNT,Q3: C. ＋中間データ・jsonl・csv,Q3: D. Not yet defined,Q4: A. 総量の整合だけ,Q4: B. ＋最低限の説明可能性・再現性,Q4: C. 3 つとも同じ水準,Q4: D. Not yet defined
+**Question Id**: eae14f70
+**Question Type**: stage-question
+**Question Chat**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question Shows**: sha256:87cfee05f2d0305134ef7b2782ca49eaa4f6f7d763c088929011a77fe48d259a
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T11:07:41Z
+**Event**: HUMAN_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: person
+**Source**: picker
+**Picked**: ["B. ルートで指定","A. 数える","A. 最小の一本","B. ＋最低限の説明可能性・再現性"]
+**Message Id**: eb0751e4
+**Open Questions**: eae14f70
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md","entries":{"Q1":"647ff597d1b7f458","Q2":"452ac9bd1b76d840","Q3":"5cdcf41191dc6bac","Q4":"a3aafa15a11d184b","Q5":"1529768219991246","Q6":"162179994d7c1af2","Q7":"a438137a6fdaaf8a"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T11:07:42Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [プロダクト] Q1. React のアプリで「機能の起点」をどう指定しますか？（Java 版は、人が定義ファイルにメソッドのセレクタを書く）
+**Reply**: B. ルートで指定
+**Options**: ["A. セレクタで指定","B. ルートで指定","C. 両方","D. Not yet defined"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T11:07:42Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [プロダクト] Q2. JSX の要素 <Foo /> を Foo の関数の呼び出しとして数えますか？（数えないと、画面から子のコンポーネントへ到達をたどれない）
+**Reply**: A. 数える
+**Options**: ["A. 数える","B. 数えない","C. Not yet defined"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T11:07:42Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [プロダクト] Q3. この作業（端から端までの一本）に Java 版の機能をどこまで入れますか？
+**Reply**: A. 最小の一本
+**Options**: ["A. 最小の一本","B. ＋基盤・CALL_COUNT","C. ＋中間データ・jsonl・csv","D. Not yet defined"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T11:07:42Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [プロダクト] Q4. この PoC でどの性質まで確かめますか？（目的は総量の整合・説明可能性・再現性だが、成功の基準は総量の整合だけだった）
+**Reply**: B. ＋最低限の説明可能性・再現性
+**Options**: ["B. ＋最低限の説明可能性・再現性","A. 総量の整合だけ","C. 3 つとも同じ水準","D. Not yet defined"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-05T11:07:50Z
+**Event**: QUESTION_ANSWERED
+**Stage**: requirements-analysis
+**Details**: Q1: B. ルートで指定; Q2: A. 数える; Q3: A. 最小の一本; Q4: B. ＋最低限の説明可能性・再現性
+**Person Reply**: B. ルートで指定\nA. 数える\nA. 最小の一本\nB. ＋最低限の説明可能性・再現性
+**Message Id**: eb0751e4
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T11:07:51Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T11:07:53Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T11:07:54Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T11:07:56Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T11:08:03Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T11:08:07Z
+**Event**: DECISION_RECORDED
+**Stage**: requirements-analysis
+**Decision**: Q5-Q8
+**Options**: Q5: A. 共有のフック・関数,Q5: B. JSX の子とハンドラー,Q5: C. UNREACHED と UNATTRIBUTED,Q5: D. UNPARSED,Q6: A. 名前のある関数,Q6: B. ＋オブジェクトのメソッド,Q6: C. 関数宣言とメソッドだけ,Q6: D. Not yet defined,Q7: A. TypeScript とコンパイラ API,Q7: B. Java 25 のまま,Q7: C. 構文だけで名前で解決,Q7: D. Not yet defined,Q8: A. オブジェクトの配列,Q8: B. JSX の Routes,Q8: C. 両方,Q8: D. Not yet defined
+**Question Id**: ef3a816a
+**Question Type**: stage-question
+**Question Chat**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question Shows**: sha256:ae1c4c785f1566c13849fe422d2b382d8242be44f933471cd9c5784ed0533c8e
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T11:09:41Z
+**Event**: HUMAN_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 共有のフック・関数, B. JSX の子とハンドラー, C. UNREACHED と UNATTRIBUTED","A. 名前のある関数","A. TypeScript とコンパイラ API","C. 両方"]
+**Message Id**: ecbb2d02
+**Open Questions**: eae14f70, ef3a816a
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md","entries":{"Q1":"647ff597d1b7f458","Q2":"452ac9bd1b76d840","Q3":"5cdcf41191dc6bac","Q4":"a3aafa15a11d184b","Q5":"1529768219991246","Q6":"162179994d7c1af2","Q7":"a438137a6fdaaf8a","Q8":"5bc78e1a76f4f893","Q9":"136ab7127af21dc9"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T11:09:41Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [プロダクト] Q5. PoC の小さなフィクスチャに何を含めますか？（複数選択可。推奨は A・B・C：按分・React 特有の到達・2 つの枠をひととおり通せ、約 10 ファイルに収まるため）
+**Reply**: A. 共有のフック・関数, B. JSX の子とハンドラー, C. UNREACHED と UNATTRIBUTED
+**Options**: ["A. 共有のフック・関数","B. JSX の子とハンドラー","C. UNREACHED と UNATTRIBUTED","D. UNPARSED"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T11:09:41Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [開発] Q6. 按分の単位（Java 版のメソッドに当たるもの）をどれにしますか？（単位にしないコールバックなどは、囲む単位の行になる）
+**Reply**: A. 名前のある関数
+**Options**: ["A. 名前のある関数","B. ＋オブジェクトのメソッド","C. 関数宣言とメソッドだけ","D. Not yet defined"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T11:09:41Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [開発] Q7. ツールの実装と、呼び出し先の決め方をどうしますか？（Java 版は JavaParser と symbol solver で型を解決し、分からないものは推測せず未解決）
+**Reply**: A. TypeScript とコンパイラ API
+**Options**: ["A. TypeScript とコンパイラ API","B. Java 25 のまま","C. 構文だけで名前で解決","D. Not yet defined"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T11:09:41Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [プロダクト] Q8. Q1 で「ルートで指定」を選んだので、ツールがソースからルート定義を読み取ります。どの書き方を読めるようにしますか？
+**Reply**: C. 両方
+**Options**: ["A. オブジェクトの配列","B. JSX の Routes","C. 両方","D. Not yet defined"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-05T11:09:44Z
+**Event**: QUESTION_ANSWERED
+**Stage**: requirements-analysis
+**Details**: Q5: A. 共有のフック・関数, B. JSX の子とハンドラー, C. UNREACHED と UNATTRIBUTED; Q6: A. 名前のある関数; Q7: A. TypeScript とコンパイラ API; Q8: C. 両方
+**Person Reply**: A. 共有のフック・関数, B. JSX の子とハンドラー, C. UNREACHED と UNATTRIBUTED\nA. 名前のある関数\nA. TypeScript とコンパイラ API\nC. 両方
+**Message Id**: ecbb2d02
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T11:09:46Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T11:09:47Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T11:09:48Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T11:09:50Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T11:09:51Z
+**Event**: DECISION_RECORDED
+**Stage**: requirements-analysis
+**Decision**: Q9
+**Options**: A. element のコンポーネントだけ,B. ＋loader・action,C. Not yet defined
+**Question Id**: 2dc43701
+**Question Type**: stage-question
+**Question Chat**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question Shows**: sha256:8c384bb70088f96b61e5057eeab51e80c3207de2694ab58dbd060c3aeba50c70
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T11:10:13Z
+**Event**: HUMAN_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. element のコンポーネントだけ"]
+**Message Id**: f12ad9f7
+**Open Questions**: eae14f70, ef3a816a, 2dc43701
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md","entries":{"Q1":"647ff597d1b7f458","Q2":"452ac9bd1b76d840","Q3":"5cdcf41191dc6bac","Q4":"a3aafa15a11d184b","Q5":"1529768219991246","Q6":"162179994d7c1af2","Q7":"a438137a6fdaaf8a","Q8":"5bc78e1a76f4f893","Q9":"136ab7127af21dc9"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T11:10:14Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [プロダクト] Q9. エントリポイント定義には「機能 ID と、その機能のルートのパス（1 つ以上）」を書きます。ルートの何を起点（到達の距離 0）にしますか？
+**Reply**: A. element のコンポーネントだけ
+**Options**: ["A. element のコンポーネントだけ","B. ＋loader・action","C. Not yet defined"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-05T11:10:18Z
+**Event**: QUESTION_ANSWERED
+**Stage**: requirements-analysis
+**Details**: Q9: A. element のコンポーネントだけ
+**Person Reply**: A. element のコンポーネントだけ
+**Message Id**: f12ad9f7
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T11:10:24Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T11:10:27Z
+**Event**: DECISION_RECORDED
+**Stage**: requirements-analysis
+**Decision**: Does this all look correct before I generate the artifact?
+**Options**: Looks correct,Request changes
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Question Id**: 6c333382
+**Question Type**: summary-confirmation
+**Question Chat**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question Shows**: sha256:3239e849150b0f98de1ebb37f587574a0dab078ebe17790cc1df4835eeb19bd0
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T11:10:45Z
+**Event**: HUMAN_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: person
+**Source**: picker
+**Picked**: ["Looks correct"]
+**Message Id**: 1cccbff3
+**Open Questions**: eae14f70, ef3a816a, 2dc43701, 6c333382
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md","entries":{"Q1":"647ff597d1b7f458","Q2":"452ac9bd1b76d840","Q3":"5cdcf41191dc6bac","Q4":"a3aafa15a11d184b","Q5":"1529768219991246","Q6":"162179994d7c1af2","Q7":"a438137a6fdaaf8a","Q8":"5bc78e1a76f4f893","Q9":"136ab7127af21dc9","Consolidated Summary Confirmation":"9eb9005f4fbffdda"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T11:10:45Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: - Q1：機能の起点は React Router のルートで指定（定義には機能 ID とルートのパスを書く）\n- Q8：ルート定義はオブジェクトの配列の形と JSX の形の両方を読む（入れ子を含む）\n- Q9：起点はルートの element のコンポーネントの関数だけ\n- Q2：JSX の <Foo /> を Foo の呼び出しとして数える（組み込みの要素は数えない）\n- Q6：按分の単位は名前のある関数（関数宣言・クラスのメンバ・const Foo = () =>）\n- Q7：TypeScript（Node.js LTS）で作り、コンパイラ API の型チェッカーで呼び出し先を決める。決まらないものは未解決\n- Q3：最小の一本（analyze、YAML の定義、EQUAL_REACH、基盤なし、report.md と reconciliation.json）\n- Q4：総量の整合＋最低限の説明可能性・再現性\n- Q5：フィクスチャは共有のフック・関数、JSX の子とハンドラー、未到達の関数、末尾のコメント\n\nDoes this all look correct before I generate the artifact?（推奨：Looks correct。回答どうしに食い違いはありません）
+**Reply**: Looks correct
+**Options**: ["Looks correct","Request changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T11:10:48Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Context**: inception > requirements-analysis > requirements-analysis-questions.md
+
+---
+
+## Summary Confirmation Recorded
+**Timestamp**: 2026-12-05T11:10:49Z
+**Event**: SUMMARY_CONFIRMATION_RECORDED
+**Stage**: requirements-analysis
+**Details**: Looks correct
+**Checkpoint**: Consolidated Summary Confirmation
+**Questions File**: aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements-analysis-questions.md
+**Questions SHA-256**: bff9b49809be7f7605807f6ff9fa14a32394709429776c3f5a486a27e2be1a0d
+**Hash Scope**: confirmed-content-v2
+**Message Id**: 1cccbff3
+**Person Reply**: Looks correct
+**Summary Authorization Id**: eb1ca13234e9d18e11d6c671f02cbc4c0368d8fc04b99eee18cfa7258edca452
+**Git Name**: agwlvssainokuni
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T11:13:05Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/requirements.md
+**Context**: inception > requirements-analysis > requirements.md
+**Summary Authorization Id**: eb1ca13234e9d18e11d6c671f02cbc4c0368d8fc04b99eee18cfa7258edca452
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T11:13:14Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-ts-scale-analyzer/inception/requirements-analysis/traceability.json
+**Context**: inception > requirements-analysis > traceability.json
+**Summary Authorization Id**: eb1ca13234e9d18e11d6c671f02cbc4c0368d8fc04b99eee18cfa7258edca452
+
+---
