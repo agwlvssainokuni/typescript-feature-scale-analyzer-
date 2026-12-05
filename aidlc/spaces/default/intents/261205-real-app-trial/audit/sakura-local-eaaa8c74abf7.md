@@ -2391,3 +2391,219 @@
 **Testing Contract**: sha256:db464c3ba9d9d91b12bad902bab117a688bd6f9f9ca4d69ca7e8e7dba450b71d
 
 ---
+
+## Change Accepted
+**Timestamp**: 2026-12-05T12:52:42Z
+**Event**: CHANGE_ACCEPTED
+**Stage**: code-generation
+**Checkpoint**: review-receipt
+**Changed**: fsa-out/20261205T125148Z-b0ad57b9/report.md, fsa-out/20261205T125148Z-b0ad57b9/result/reconciliation.json
+**Recorded**: 71671496316bfe5baff4f7eda960c6d975bbf1be064fc9f4cf4bde3564c64ba2
+**Current**: 706a8ea023181ff39cb9e6f61d7d9b37ca64d229109fdb50b229e76b14865d4f
+**Details**: fsa-out/20261205T125148Z-b0ad57b9/report.md, fsa-out/20261205T125148Z-b0ad57b9/result/reconciliation.json changed after the Code Generation review; carrying on.
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T12:52:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: a6191702
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T12:52:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: a6191702
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/code-generation-plan.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T12:52:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 056e69fe
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T12:52:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 056e69fe
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/unit-test-instructions.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T12:52:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4f52dc75
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T12:52:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4f52dc75
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/code-summary.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T12:52:43Z
+**Event**: SENSOR_FIRED
+**Fire id**: 45a0abd9
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T12:52:43Z
+**Event**: SENSOR_PASSED
+**Fire id**: 45a0abd9
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/traceability.json
+**Duration ms**: 74
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T12:52:44Z
+**Event**: SENSOR_FIRED
+**Fire id**: e04c9861
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T12:52:44Z
+**Event**: SENSOR_PASSED
+**Fire id**: e04c9861
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/traceability.json
+**Duration ms**: 80
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-05T12:52:44Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: code-generation
+**Next Stage**: build-and-test
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/code-generation-plan.md=passed; required-sections@aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/unit-test-instructions.md=passed; required-sections@aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/code-summary.md=passed; required-sections@aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/traceability.json=passed; traceability@aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/traceability.json=passed
+**Open Decisions**: 0
+**Source Work**: found in a source change since the stage started
+**Question Id**: b93d3298
+**Question Type**: gate
+**Question Chat**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question Shows**: sha256:42f591c9aa38105e83469081654818d84be440c343c5f9ed8bc7010c2f7badef
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T12:53:17Z
+**Event**: HUMAN_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: c46b7ef6
+**Open Questions**: b93d3298
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/code-generation-questions.md","entries":{"Plan Approval":"da1c11967a8bd4d3"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T12:53:17Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: Code Generation complete. How would you like to proceed?
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-12-05T12:53:21Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: plan-approval
+**Tool**: Bash
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Stage**: code-generation
+**Unit**: (missing marker)
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-05T12:53:27Z
+**Event**: GATE_APPROVED
+**Stage**: code-generation
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: c46b7ef6
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/code-generation-plan.md","id":"R-01","fingerprint":"sha256:c6b44eb3e8611d070278cb0ab0ba652c5cfc06239cfd7e928ce14ba24b9bef24","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/stage/2bd0dc1f3f9dc4b7/1.json","digest":"sha256:833de2950fb984e86fb6e64b21b5f1ece335030a2720dfc82e3366d266e84621"}},{"artifact":"aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/code-generation-plan.md","id":"R-02","fingerprint":"sha256:d5e2e89c137d7b1c543728f7edaa2461769de75815a9a2ff9bd01b62ee35439e","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/stage/2bd0dc1f3f9dc4b7/1.json","digest":"sha256:833de2950fb984e86fb6e64b21b5f1ece335030a2720dfc82e3366d266e84621"}},{"artifact":"aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/code-generation-plan.md","id":"R-03","fingerprint":"sha256:94fe05af7f2935129a928f606e42f94e726fe198dfa3b96956baab49732a5b00","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/stage/2bd0dc1f3f9dc4b7/1.json","digest":"sha256:833de2950fb984e86fb6e64b21b5f1ece335030a2720dfc82e3366d266e84621"}},{"artifact":"aidlc/spaces/default/intents/261205-real-app-trial/construction/code-generation/code-generation-plan.md","id":"R-04","fingerprint":"sha256:8aaade9088db4f1cea1ce16be5c3a782b46d2d583b3de0e3096c5b4ad6707e58","status":"Changed after review","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/stage/2bd0dc1f3f9dc4b7/1.json","digest":"sha256:833de2950fb984e86fb6e64b21b5f1ece335030a2720dfc82e3366d266e84621"}}]}
+**Brief Digest**: sha256:7c4440c4c3eb50b7b0770afdf9b064908738eaa2fa9c9e79749f480e245b0955
+**Source Work**: found in a source change since the stage started
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-05T12:53:27Z
+**Event**: STAGE_COMPLETED
+**Stage**: code-generation
+**Validation Basis**: {"graphContract":"sha256:ac0ef7ae03ae2fcfab9e2a94500d84c4fe00d00384d1f8dcff92c96b2e1f50de","inputs":[{"artifact":"requirements","contentHash":"sha256:31cc44a89b06e08eee60ad839fabc0932ec174e0ffe53a17f44f5fbf4af1b01d","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:a3055c6ef58b7fd8fc1f8ffa2ad596c90d1e76345082d262879bb5aa4cacc6c9"},{"artifact":"unit-of-work","contentHash":"sha256:b043512634832e2a716adde201512fa7421dd403c9728077a4e073bc2c96a953","instanceCount":1,"presentCount":0,"producer":"units-generation","required":true,"structureHash":"sha256:43f9d0869a7a9967f97878e7204fd7e9386150c43a16007866a0d7a224e255c0"}],"outputs":[{"artifact":"code-generation-plan","contentHash":"sha256:4d8fa32244682a073a51c917c28805318a43bf64fdc980283aff9b17a593343e","instanceCount":1,"presentCount":1,"producer":"code-generation","required":true,"structureHash":"sha256:7c567e5221c04d0f36d656dac02e666326cfdabb43bec37e2b2185778d66ef88"},{"artifact":"code-summary","contentHash":"sha256:dc291a9e6d0f0b5e065a22b5066e15e9272916d80e3ecd928b45f65fe3b5d7aa","instanceCount":1,"presentCount":1,"producer":"code-generation","required":true,"structureHash":"sha256:0da83f23b55717708b756461ebbe6d6c8c210053033bf0b0ec79f24278530a49"},{"artifact":"traceability","contentHash":"sha256:9d1ce091ac8e9e06103a7c79c23e7b89ffb7e7fe9a9e6c72e59dd54c5b047876","instanceCount":1,"presentCount":1,"producer":"code-generation","required":true,"structureHash":"sha256:1a0ca120fef39e094e8f0f9526aac770be79d04f3085bbcea849c969c5fa1857"},{"artifact":"unit-test-instructions","contentHash":"sha256:96f37726e8c2110682a3ffdc2f6b4c7e594a4d787869ef47e3b95cd7ddd49b19","instanceCount":1,"presentCount":1,"producer":"code-generation","required":true,"structureHash":"sha256:c44710d2df6ee5ce6231fd101e1faef02341c18e62fe757db87d374d869193d0"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Code Generation approved by gate
+**Tokens In**: 136
+**Tokens Out**: 66866
+**Cache Read**: 17299922
+**Cache Write**: 303439
+**Cost USD**: 6.10
+**By Model**: opus-5-5=5.77; sonnet-5-5=0.33
+**By Agent**: main=2.90; aidlc-developer-agent=2.88; aidlc-architecture-reviewer-agent=0.33
+**Tokens By Model**: opus-5-5=124/60.5k/16.9M/212.5k; sonnet-5-5=12/6.4k/362.7k/91k
+**Tokens By Agent**: main=30/15.8k/11.4M/38.2k; aidlc-developer-agent=94/44.7k/5.6M/174.3k; aidlc-architecture-reviewer-agent=12/6.4k/362.7k/91k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-05T12:53:27Z
+**Event**: STAGE_STARTED
+**Stage**: build-and-test
+**Agent**: aidlc-quality-agent
+**Answer Mode**: guide (reused from requirements-analysis)
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-12-05T12:53:28Z
+**Event**: MEMORY_EMPTY
+**Stage**: code-generation
+
+---
