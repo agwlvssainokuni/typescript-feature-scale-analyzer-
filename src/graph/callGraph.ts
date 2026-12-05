@@ -350,13 +350,19 @@ export class Resolver {
     const targets: { decl: ts.Declaration; kind: ExpansionTargetKind }[] = [];
     const baseline = new Set<Unit>();
     let unknown = false;
+    // 外部の印（BR1.1・BR1.6）。前の版では不明として扱っていた出どころだけに付く。
+    let external = false;
     for (const d of decls) {
       const kind = this.targetKindOf(d, mode);
       const t = this.declTarget(d, mode);
       if (kind) targets.push({ decl: d, kind });
-      // 単位に当たる宣言（本体のある親のメソッドを含む）は今までの辺。それ以外の対象でない宣言は、出どころが不明の分とする。
+      // 単位に当たる宣言（本体のある親のメソッドを含む）は今までの辺。それ以外の対象でない宣言は、
+      // ソースの外の宣言なら外部の印、プロジェクトのソースの宣言なら今までどおり出どころが不明の分とする（BR1.1）。
       if (t.kind === "UNIT") baseline.add(t.unit);
-      else if (!kind) unknown = true;
+      else if (!kind) {
+        if (flow.isOutsideDeclaration(d)) external = true;
+        else unknown = true;
+      }
     }
     if (targets.length === 0) return undefined;
 
@@ -365,10 +371,13 @@ export class Resolver {
     let inheritanceOnly = true;
     for (const { decl, kind } of targets) {
       if (kind === "INTERFACE_MEMBER" || kind === "TYPE_MEMBER" || kind === "VALUE_HOLDER") {
-        const { keys, external } = flow.slotKeysOf(decl);
-        if (external) unknown = true;
+        const { keys, external: outsideSlot } = flow.slotKeysOf(decl);
+        if (outsideSlot) external = true;
+        // 除外したファイルの変数・プロパティで流れ込みのないものは外部の印（R-11）。
+        if (kind !== "INTERFACE_MEMBER" && flow.excludedWithoutFlows(decl, keys)) external = true;
         const r = flow.traceSlots(keys);
         for (const c of r.candidates) candidates.add(c);
+        external ||= r.external;
         unknown ||= r.unknown;
         limit ||= r.limit;
       }
@@ -390,10 +399,16 @@ export class Resolver {
     if (limit || units.size > FLOW_MAX_CANDIDATES) {
       return { kind: "EXPANDED", units: sorted(baseline), external: 0, reason: "FLOW_LIMIT" };
     }
+    // 出どころの組み合わせと結果（rules.md の表。BR1.6・BR1.7）。外部の件数は「base ＋（外部の印があって未解決にならなければ 1）」。
+    // 外部の印があって不明がなければ、前の版では未解決（PARTIAL_FLOW か NO_VALUE_FLOW）の 1 件だったので、
+    // ＋1 はその置き換えで、未解決と外部の和は変わらない。辺の作り方は変えない。
     const partial = unknown ? "PARTIAL_FLOW" : undefined;
-    if (units.size > 0) return { kind: "EXPANDED", units: sorted(units), external: externalCandidates, reason: partial };
-    // 候補はあるが、すべてが除外したファイルか単位の外：外部の呼び出し 1 件。
-    if (candidates.size > 0) return { kind: "EXPANDED", units: [], external: 1, reason: partial };
+    const replaced = external && !unknown ? 1 : 0;
+    if (units.size > 0) return { kind: "EXPANDED", units: sorted(units), external: externalCandidates + replaced, reason: partial };
+    // 候補はあるが、すべてが除外したファイルか単位の外：外部の呼び出し 1 件（base）。
+    if (candidates.size > 0) return { kind: "EXPANDED", units: [], external: 1 + replaced, reason: partial };
+    // 候補が 0 で出どころがすべて外部：外部の呼び出し 1 件（前の版の NO_VALUE_FLOW の置き換え）。
+    if (replaced === 1) return { kind: "EXPANDED", units: [], external: 1, reason: undefined };
     // 候補が 0：継承だけの対象か、実装も流れ込みもないインターフェースのメンバーなら NO_IMPLEMENTATION、それ以外は NO_VALUE_FLOW。
     return { kind: "EXPANDED", units: [], external: 0, reason: inheritanceOnly && !unknown ? "NO_IMPLEMENTATION" : "NO_VALUE_FLOW" };
   }

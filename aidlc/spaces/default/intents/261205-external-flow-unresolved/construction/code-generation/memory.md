@@ -14,6 +14,8 @@
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->
+- 2026-12-06 — Step 4：`expand` の、広げる対象でなく単位でもない宣言は、ソースの外の宣言なら外部の印、プロジェクトのソース（除外したファイルを含む）の宣言なら今までどおり不明とした。除外したファイルの本体のある実装をここで候補に加えると base が変わり、和が保てないため。R-11（流れ込みのない除外したファイルの値）は VALUE_HOLDER と TYPE_MEMBER に当て、実装を持ちうる INTERFACE_MEMBER には当てない。
+- 2026-12-06 — Step 4 の後、フィクスチャの 4 つの構成（除外なし・`src/external/excluded/**`・`src/handlers.ts`・`src/services/fileStore.ts`）で、未解決と外部の和と辺の集合が前の版と一致した（23・24・34・23）。
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
