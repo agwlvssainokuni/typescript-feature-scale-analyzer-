@@ -313,6 +313,8 @@ test("report.md の算出方法に除外のパターンと当たった数・当�
     assert.match(method, /- 除外のパターン（--exclude、書いた順）：/);
     assert.match(method, /\n {2}- `src\/lib\/legacy\.ts`：1 件\n {2}- `nope\/\*\*`：0 件（警告：除外のパターン nope\/\*\* に当たるファイルがありません/);
     assert.match(method, /- 実装へ広げる：/);
+    // 継承で除外したファイルの子を数えないことを書く（指摘 R-04）
+    assert.match(method, /\n- 継承による広げでは、除外したファイルの中の子のクラスは候補にも外部にも数えない/);
     // 新しい理由（実装へ広げる対象で、流れ込みの結べない OrderRow の props.format(...)）が要確認に出る
     const review = report.split("## 4. 要確認")[1]!.split("## 5.")[0]!;
     assert.match(review, /\| NO_VALUE_FLOW \| 1 \|/);
