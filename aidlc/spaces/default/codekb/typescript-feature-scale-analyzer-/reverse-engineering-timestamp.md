@@ -3,37 +3,61 @@
 ## Run Record
 
 - Date: 2026-12-05
-- Commit: 05cecd2e9c6cd46c6a76e32e3907b60ed7e778f7
+- Commit: b69ecfeab2643b50d12f96aa8a18f5b035c02ec9
 
-意図 precision-exclude のための、範囲を絞った走査（STALE の CodeKB への FOCUSED の走査、深さ Standard）です。呼び出しの解決（`src/graph/`）、対象のファイルの選び方（`src/scan/`）、入力（`src/input/`）、到達（`src/reach/`）、入口（`src/cli.ts`）、テスト（`test/`）を深く読み、前回（real-app-trial、コミット 9c6aeef）からの `units` の対応を反映しました。`src/measure/`・`src/output/`・`src/types/`・`samples/mastersmith2/` は一部だけを読み、`src/core/`・`src/allocation/` は前回の記述のままです。前回の全体の走査（`./`）は今回は確かめ直していないので `shallow.paths` に移しました。`node_modules/`・`fsa-out/`・`.idea/` と AI-DLC の導入物は開いていません。テスト・ビルド・プログラムは動かしていません。
+意図 external-flow-unresolved のための走査です。既存の CodeKB は STALE でした。今回は範囲を絞った走査（FOCUSED）で、深さは Standard です。
+
+深く読んだもの：
+
+- 値の流れの索引（`src/graph/flowIndex.ts`）
+- 呼び出し先の決定（`src/graph/callGraph.ts`）
+- 出力（`src/output/`）
+- 入口（`src/cli.ts`）
+- 前後の比べのスクリプト（`samples/mastersmith2/compare.ts`）と前回の比べの結果（`samples/mastersmith2/results-precision-exclude.md`）
+- 値の流れと E2E のテスト（`test/flow.test.ts`・`test/e2e.test.ts`・`test/fixtures/flow-app/`）
+
+一部だけ読んだもの：
+
+- `src/scan/`・`src/input/`・`src/reach/`・`src/graph/routes.ts`（公開の関数）
+- `test/` のそのほかのテスト
+
+前回の意図（precision-exclude）で深く読んだ範囲は、今回は確かめ直していないので `shallow.paths` に移しました。`src/measure/`・`src/allocation/`・`src/core/`・`src/types/` の記述は前回のままです。
+
+`node_modules/`・`fsa-out/`・`.fsa-baseline/`・`.idea/` と AI-DLC の導入物は開いていません。テスト・ビルド・プログラムは動かしていません。
 
 ## Scope of Analysis
 
 ```yaml
 scope_version: 1
 kind: partial
-intent: precision-exclude
-fingerprint: 3427eba18b62049dbb34ddba4b6d1a6f37ec308a
+intent: external-flow-unresolved
+fingerprint: 3491807e1571fd6f744616228135eafffa7814d8
 analyzed:
+  paths:
+    - src/graph/flowIndex.ts
+    - src/graph/callGraph.ts
+    - src/output/
+    - src/cli.ts
+    - samples/mastersmith2/compare.ts
+    - samples/mastersmith2/results-precision-exclude.md
+    - test/flow.test.ts
+    - test/e2e.test.ts
+    - test/fixtures/flow-app/
+  components:
+    - cli
+    - graph
+    - output
+    - samples
+shallow:
   paths:
     - src/graph/
     - src/scan/
     - src/input/
     - src/reach/
-    - src/cli.ts
     - test/
-  components:
-    - cli
-    - scan
-    - input
-    - graph
-    - reach
-    - test
-shallow:
-  paths:
-    - ./
     - src/measure/
-    - src/output/
     - src/types/
+    - src/core/
     - samples/mastersmith2/
     - test/fixtures/react-app/
+```
