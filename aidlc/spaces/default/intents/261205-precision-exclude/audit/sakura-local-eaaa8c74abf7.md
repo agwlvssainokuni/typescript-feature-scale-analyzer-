@@ -3000,3 +3000,109 @@
 **Agent ID**: a710fe0b9949cb66e
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:05:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: c39aa939
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:05:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: c39aa939
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/code-generation/code-generation-plan.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:05:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: fd95ece1
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:05:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: fd95ece1
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/code-generation/unit-test-instructions.md
+**Duration ms**: 82
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:05:57Z
+**Event**: SENSOR_FIRED
+**Fire id**: 69ec9485
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:05:57Z
+**Event**: SENSOR_PASSED
+**Fire id**: 69ec9485
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/code-generation/code-summary.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:05:58Z
+**Event**: SENSOR_FIRED
+**Fire id**: 6ed3b99e
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:05:58Z
+**Event**: SENSOR_PASSED
+**Fire id**: 6ed3b99e
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/code-generation/traceability.json
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:05:58Z
+**Event**: SENSOR_FIRED
+**Fire id**: f04a5748
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/code-generation/traceability.json
+
+---
+
+## Sensor Failed
+**Timestamp**: 2026-12-05T14:05:58Z
+**Event**: SENSOR_FAILED
+**Fire id**: f04a5748
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/code-generation/traceability.json
+**Detail path**: aidlc/spaces/default/intents/261205-precision-exclude/.aidlc-engine/sensors/code-generation/traceability-f04a5748.md
+**Findings count**: 39
+
+---
