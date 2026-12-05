@@ -2101,3 +2101,263 @@
 **Context**: construction > functional-design > traceability.json
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:39:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: a8a7ab85
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:39:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: a8a7ab85
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/entities.md
+**Duration ms**: 83
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:39:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 80b94adf
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:39:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: 80b94adf
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/rules.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:39:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: b13c4376
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:39:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: b13c4376
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-spec.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:39:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: eb24fee3
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:39:10Z
+**Event**: SENSOR_PASSED
+**Fire id**: eb24fee3
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/traceability.json
+**Duration ms**: 80
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:39:10Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8c5787e5
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/frontend-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:39:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8c5787e5
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/frontend-components.md
+**Duration ms**: 83
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:39:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: cdd67d0e
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:39:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: cdd67d0e
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/entities.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:39:11Z
+**Event**: SENSOR_FIRED
+**Fire id**: 79fe758b
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:39:11Z
+**Event**: SENSOR_PASSED
+**Fire id**: 79fe758b
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/traceability.json
+**Duration ms**: 89
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-05T13:39:11Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Artifact Fingerprint**: sha256:87fb5f5261bb8605acf037c722f68492b6b956b3965d21d4f0b2e80d25664893
+**Request Id**: review:5d7368d015ee0e719a417f3313440fd7
+**Review File**: .aidlc-engine/reviews/functional-design/stage/995d156dc78af911/1.5d7368d015ee0e719a417f3313440fd7.review.md
+
+---
+
+## Subagent Dispatched
+**Timestamp**: 2026-12-05T13:39:22Z
+**Event**: SUBAGENT_DISPATCHED
+**Agent Type**: aidlc-architecture-reviewer-agent
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T13:40:10Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/.aidlc-engine/reviews/functional-design/stage/995d156dc78af911/1.5d7368d015ee0e719a417f3313440fd7.review.md
+**Context**: .aidlc-engine > reviews > functional-design > stage > 995d156dc78af911 > 1.5d7368d015ee0e719a417f3313440fd7.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-05T13:40:16Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: ae56d3bfeef37fe45
+**Review File Digest**: .aidlc-engine/reviews/functional-design/stage/995d156dc78af911/1.5d7368d015ee0e719a417f3313440fd7.review.md=550c5156ed11d4373bc7359dbe5bd702ab7318313cf75fae9674ee7d689b6b67
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-05T13:40:18Z
+**Event**: HOST_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
+
+## Error Logged
+**Timestamp**: 2026-12-05T13:40:21Z
+**Event**: ERROR_LOGGED
+**Tool**: aidlc-log
+**Command**: aidlc-log engine log review --stage functional-design --reviewer aidlc-architecture-reviewer-agent --iteration 1 --verdict READY --project-dir <project-dir>
+**Error**: Refusing REVIEW_COMPLETED for "functional-design": the findings report could not be read: a Prior findings row names an ID the review context does not list, or repeats an ID. Write the whole review again with the required Prior findings and New findings tables. Rerun this review request with --retry-pending and dispatch the reviewer once more.
+
+---
+
+## Review Requested
+**Timestamp**: 2026-12-05T13:40:24Z
+**Event**: REVIEW_REQUESTED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Retry**: pending-request
+**Artifact Fingerprint**: sha256:87fb5f5261bb8605acf037c722f68492b6b956b3965d21d4f0b2e80d25664893
+**Request Id**: review:5d7368d015ee0e719a417f3313440fd7
+**Review File**: .aidlc-engine/reviews/functional-design/stage/995d156dc78af911/1.5d7368d015ee0e719a417f3313440fd7.review.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T13:40:44Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/.aidlc-engine/reviews/functional-design/stage/995d156dc78af911/1.5d7368d015ee0e719a417f3313440fd7.review.md
+**Context**: .aidlc-engine > reviews > functional-design > stage > 995d156dc78af911 > 1.5d7368d015ee0e719a417f3313440fd7.review.md
+
+---
+
+## Subagent Completed
+**Timestamp**: 2026-12-05T13:40:48Z
+**Event**: SUBAGENT_COMPLETED
+**Agent Type**: aidlc-architecture-reviewer-agent
+**Agent ID**: ae56d3bfeef37fe45
+**Review File Digest**: .aidlc-engine/reviews/functional-design/stage/995d156dc78af911/1.5d7368d015ee0e719a417f3313440fd7.review.md=563c48804eafebcb496aa6708a675d296b5f15f37aaca38a0421ee25b5ee2b00
+
+---
+
+## Review Completed
+**Timestamp**: 2026-12-05T13:40:50Z
+**Event**: REVIEW_COMPLETED
+**Stage**: functional-design
+**Reviewer**: aidlc-architecture-reviewer-agent
+**Iteration**: 1
+**Verdict**: READY
+**Review Verdict Dictated**: no
+**Request Fingerprint**: sha256:87fb5f5261bb8605acf037c722f68492b6b956b3965d21d4f0b2e80d25664893
+**Artifact Fingerprint**: sha256:87fb5f5261bb8605acf037c722f68492b6b956b3965d21d4f0b2e80d25664893
+**Request Id**: review:5d7368d015ee0e719a417f3313440fd7
+**Review Record**: .aidlc-engine/reviews/functional-design/stage/995d156dc78af911/1.json
+**Review Record Digest**: sha256:bbebb3ce641becf48a0feea3acc5025db8c9d7e280c1c8d484a8ac61682065c0
+
+---
+
+## Host Turn
+**Timestamp**: 2026-12-05T13:40:51Z
+**Event**: HOST_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: host
+**Reason**: claude agent message
+**Source**: template
+
+---
