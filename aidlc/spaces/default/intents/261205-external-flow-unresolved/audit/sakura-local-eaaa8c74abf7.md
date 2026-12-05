@@ -1944,3 +1944,237 @@
 **Review Record Digest**: sha256:f383b82c82f77df800f8debc0e8c1b730e39085646ce2f225404d0ba3a10559a
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:54:49Z
+**Event**: SENSOR_FIRED
+**Fire id**: c917327f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:54:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: c917327f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md
+**Duration ms**: 81
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:54:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1cae5a6d
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:54:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1cae5a6d
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:54:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: bfe7bae8
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:54:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: bfe7bae8
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-spec.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:54:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: 68071499
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:54:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: 68071499
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:54:50Z
+**Event**: SENSOR_FIRED
+**Fire id**: aa3ea50b
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/frontend-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:54:50Z
+**Event**: SENSOR_PASSED
+**Fire id**: aa3ea50b
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/frontend-components.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:54:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: 98478b1a
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:54:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: 98478b1a
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:54:51Z
+**Event**: SENSOR_FIRED
+**Fire id**: f70bcbf3
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:54:51Z
+**Event**: SENSOR_PASSED
+**Fire id**: f70bcbf3
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json
+**Duration ms**: 79
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-05T14:54:51Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: functional-design
+**Details**: Re-entering gate after revision
+**Next Stage**: code-generation
+**Brief Digest**: sha256:3d1eaa937168dc8eee3baa26a32c3ac29db7f89809da5a4b85524d913f7fbb12
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-spec.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/frontend-components.md=passed; upstream-coverage@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md=passed; traceability@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: a8774e42
+**Question Type**: gate
+**Question Chat**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question Shows**: sha256:49b4d4bfef1e2c6bb90b7cec73998aff330012d192ed1098c8c9e033e74ed55a
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T14:55:42Z
+**Event**: HUMAN_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: ad9411f3
+**Open Questions**: cf3efc93, a8774e42
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-design-questions.md","entries":{"Q1":"ce3569c02915421a","Q2":"71acba50b2bce51c","Q3":"8c6e3a0cabd8e7b5"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T14:55:43Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: 機能の設計（改訂 1 回目）です。再レビューは READY で、新しい指摘が Major 1 件・Minor 2 件あります。どう進めますか？\n\nApprove accepts the open review findings R-09 (配列の要素の受け口に、分割される式を新しい流れ込みとして足すと、ほかに流れ込みのある要素で和が崩れる。例：`const [x = fn] =...), R-10 (受け口の値は FlowValue（node と memberName だけ）で、evaluateValue は node を普通の式として評価する。第...) and R-11 (除外したファイルの変数で、初期値に関数がある宣言（`const handler = () =>...) as risk; you can also approve and ask for one to be fixed, or reject one as not applying, saying why.
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-05T14:55:47Z
+**Event**: GATE_APPROVED
+**Stage**: functional-design
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: ad9411f3
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-spec.md","id":"R-09","fingerprint":"sha256:5d57944e6fd94869f0f934c5858fa591de1005b473cd77ec472eed6879b7da58","status":"Accepted risk","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/stage/d6067d7f08b16f80/1.json","digest":"sha256:f383b82c82f77df800f8debc0e8c1b730e39085646ce2f225404d0ba3a10559a"}},{"artifact":"aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-spec.md","id":"R-10","fingerprint":"sha256:0d86e804fef2b1cc89039933570783af4e61ee769749435e25eef22cc4c8087d","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/stage/d6067d7f08b16f80/1.json","digest":"sha256:f383b82c82f77df800f8debc0e8c1b730e39085646ce2f225404d0ba3a10559a"}},{"artifact":"aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-spec.md","id":"R-11","fingerprint":"sha256:de55b691af019c290027da5324fec2b45124ba8149d16db384db4ef350d8bcba","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/functional-design/stage/d6067d7f08b16f80/1.json","digest":"sha256:f383b82c82f77df800f8debc0e8c1b730e39085646ce2f225404d0ba3a10559a"}}]}
+**Brief Digest**: sha256:bf2dc55ad5af517d9d4bff317d8dfc40ab44739254d4499db84926d91baa1c6b
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-05T14:55:47Z
+**Event**: STAGE_COMPLETED
+**Stage**: functional-design
+**Validation Basis**: {"graphContract":"sha256:9bcda5bd8a06c0847db3e05cd9c841a992450b498f36fead53d3737b78517a4e","inputs":[{"artifact":"components","contentHash":"sha256:d8066434871a8c118732a596c6ddcc0a7be2f608ab425b81754b1d2e92449a35","instanceCount":1,"presentCount":0,"producer":"domain-design","required":true,"structureHash":"sha256:0e99bf2787db5749b0f38ed322e803bcc958956d5c8db94a70f2d06905b0ed6b"},{"artifact":"requirements","contentHash":"sha256:18b8fe250bdabd6c225c0e1c03ac0d8ba4f148dbd1df3b89997450e2f41d6dba","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:fff621e33fb01c8bccc892114aab1d4ce5758a7267aa3343758562de90a4812e"},{"artifact":"unit-of-work","contentHash":"sha256:3f7595db80cd4a995852327b1e52fd8166a0c0795aeba98eaa982d9e3ff44208","instanceCount":1,"presentCount":0,"producer":"units-generation","required":true,"structureHash":"sha256:b8f7d72321a30858f1755675314bac9ba13158979207c45ce658e8379739975d"}],"outputs":[{"artifact":"entities","contentHash":"sha256:1df23271b461f434c88b9af6d1dbc2a4e04545114868e993ecc8d2d9ab94a249","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:d9b33630134a191e5cdc5df7eb621de24ce093b76f01e9fe7e16991f6abc12e6"},{"artifact":"frontend-components","contentHash":"sha256:da6861ba41d63e27514f2a401df5c7fc1b106a8a0b4f09cf6077de7b9afd4d8a","instanceCount":1,"presentCount":1,"producer":"functional-design","required":false,"structureHash":"sha256:879b4b7abf41d4ed577116af1bbbddada380bbe55eb96c7509e5336cc1e12a04"},{"artifact":"functional-spec","contentHash":"sha256:0588053841d6d9277bef113bc953b231067cc0a1b33908df17c721d67ede681f","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:375343a498db73940176cc00e68727387cda1e8fbd7cf92eeedc61116e1c7bd1"},{"artifact":"rules","contentHash":"sha256:53713855af294f50416c36baea7319bbfac969be37498d269dc537a4ba301858","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:14bc33dcb3851ee262fd9f72f224a08b235a44ae08f56981c66f0f14a3ee8e26"},{"artifact":"traceability","contentHash":"sha256:131efad80a034a1201089678e3ec7602fc62d0db5372085b97be0d7459837ba2","instanceCount":1,"presentCount":1,"producer":"functional-design","required":true,"structureHash":"sha256:741423de6b79b48d3079bdef6dbdba2640cee7ca7722ad2286d1733892bf0c99"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Functional Design approved by gate
+**Tokens In**: 88
+**Tokens Out**: 71963
+**Cache Read**: 12371181
+**Cache Write**: 251289
+**Cost USD**: 4.51
+**By Model**: opus-5-5=3.63; sonnet-5-5=0.88
+**By Agent**: main=3.63; aidlc-architecture-reviewer-agent=0.88
+**Tokens By Model**: opus-5-5=52/42.7k/10.9M/73.4k; sonnet-5-5=36/29.2k/1.4M/177.9k
+**Tokens By Agent**: main=52/42.7k/10.9M/73.4k; aidlc-architecture-reviewer-agent=36/29.2k/1.4M/177.9k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-05T14:55:48Z
+**Event**: STAGE_STARTED
+**Stage**: code-generation
+**Agent**: aidlc-developer-agent
+**Answer Mode**: guide (reused from requirements-analysis)
+**Source Baseline**: sha256:d2a923b4d4d7a6851170d7ddf9621f56c71f29206ff095257384502be0d8a164
+
+---
+
+## Memory Empty
+**Timestamp**: 2026-12-05T14:55:48Z
+**Event**: MEMORY_EMPTY
+**Stage**: functional-design
+
+---
