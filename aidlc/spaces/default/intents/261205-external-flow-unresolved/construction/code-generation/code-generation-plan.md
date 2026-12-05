@@ -76,7 +76,7 @@
 
 ### 記録
 
-- [ ] **Step 11**：`code-summary.md` と `traceability.json` を作る。
+- [x] **Step 11**：`code-summary.md` と `traceability.json` を作る。
 
 mastersmith2 での実行と結果の記録は、次の Build and Test で行う。前の版の `.fsa-baseline/` の取り出し直しも、そこで行う。
 

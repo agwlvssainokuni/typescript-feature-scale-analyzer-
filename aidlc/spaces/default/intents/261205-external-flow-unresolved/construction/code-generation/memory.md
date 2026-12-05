@@ -26,3 +26,5 @@
 
 ## Open questions
 <!-- example: 2026-05-29T10:14:32Z — confirm the retention window with compliance before the next stage hardens the schema -->
+- 2026-12-06 — R-09 は同じ要素への流れ込みしか見ないので、外部の印の付く値（配列の要素、除外したファイルの流れ込みのない変数）とソースの候補が、別の受け口（条件の式・代入）を経てまとまると、未解決と外部の和が 1 増える。前の版ではこれらの出どころは「流れ込みなし」で何も足さなかったため。`FlowResult` に印をもう 1 つ持てば防げるが、`entities.md` の形（candidates・external・unknown）を越えるので入れていない。mastersmith2 で合否の 4 が満たされなければ、まずこの形を疑う（Build and Test で確かめる）。`code-summary.md` にも書いた。
+- 2026-12-06 — Step 11：`code-summary.md` と `traceability.json` を作った。traceability は 33 件すべてを OK にし、`aidlc engine sensor-traceability` が pass:true を返した。最後の確かめで、単位の命令 47 件・全体の `npm test` 84 件がすべて通り、型チェックも通った。
