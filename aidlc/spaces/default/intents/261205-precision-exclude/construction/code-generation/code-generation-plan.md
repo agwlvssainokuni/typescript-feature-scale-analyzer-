@@ -15,7 +15,7 @@
 
 ### 除外（BR2）
 
-- [ ] **Step 2**：`src/scan/exclude.ts` を作る。中身は次の 3 つ。（BR2.1・BR2.2・BR2.4、FR2.1・FR2.2）
+- [x] **Step 2**：`src/scan/exclude.ts` を作る。中身は次の 3 つ。（BR2.1・BR2.2・BR2.4、FR2.1・FR2.2）
   - `parseExcludePatterns(texts)`：誤りのときは入力の誤りを投げ、直し方を示す。
   - `compileGlob(pattern)`：`**` は 0 個以上の段、`*` は `/` を含まない並び、`?` は `/` 以外の 1 文字とし、パスの全体に当て、大文字と小文字を区別する。
   - `applyExcludes(relativePaths, patterns)`：除外の集合と、パターンごとの当たった数を返す。
