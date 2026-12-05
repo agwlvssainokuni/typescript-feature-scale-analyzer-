@@ -25,6 +25,38 @@ export interface FlowValue {
 
 type ClassLike = ts.ClassDeclaration | ts.ClassExpression;
 
+/** 値の流れのたどりの上限（BR1.6）。 */
+export const FLOW_MAX_VIA = 5;
+export const FLOW_MAX_RETURN = 3;
+export const FLOW_MAX_CANDIDATES = 50;
+
+/** 値をそのまま返す既知の包み（React. を付けたものを含む）。最初の引数の値をそのまま見る（BR1.2）。 */
+export const KNOWN_WRAPPERS: ReadonlySet<string> = new Set(["useCallback", "memo", "forwardRef"]);
+
+/** 値の流れのたどりの結果。 */
+export interface FlowResult {
+  /** 候補の実装（関数の式・アロー関数・本体のある関数やメソッドの宣言・クラス）。 */
+  candidates: Set<ts.Node>;
+  /** 出どころ不明の値があったか。 */
+  unknown: boolean;
+  /** 上限に当たったか。 */
+  limit: boolean;
+}
+
+/** 受け口を指しうる宣言（値の参照から先へたどる）。 */
+function isSlotDeclaration(d: ts.Node): boolean {
+  return (
+    ts.isParameter(d) ||
+    ts.isBindingElement(d) ||
+    ts.isVariableDeclaration(d) ||
+    ts.isPropertyDeclaration(d) ||
+    ts.isPropertySignature(d) ||
+    ts.isMethodSignature(d) ||
+    ts.isPropertyAssignment(d) ||
+    ts.isShorthandPropertyAssignment(d)
+  );
+}
+
 function normalizeFileName(fileName: string): string {
   return path.resolve(fileName).split(path.sep).join("/");
 }
@@ -73,6 +105,8 @@ export class FlowIndex {
   /** 型の宣言の鍵 → それを祖先に持つソースのクラス（相対パス・位置の順）。 */
   readonly descendantsByType = new Map<string, ClassLike[]>();
   readonly ctx: AnalysisContext;
+  /** 上限に当たらなかった受け口からのたどりの結果（残りの段数に依らないので使い回す。BR1.9）。 */
+  private readonly traceCache = new Map<string, FlowResult>();
 
   private constructor(ctx: AnalysisContext) {
     this.ctx = ctx;
@@ -117,6 +151,241 @@ export class FlowIndex {
       for (const d of p?.declarations ?? []) if (!out.includes(d)) out.push(d);
     }
     return out;
+  }
+
+  /**
+   * 宣言の受け口の鍵（BR1.8）。分割代入の要素は、分割される値の型の同じ名前のメンバーの宣言も受け口にする
+   * （ジェネリクスや合成された型のメンバーも、もとの宣言を指すので同じ鍵にそろう）。
+   * external は、受け口にプロジェクトの外の宣言（外部の依存の型のメンバーなど）が含まれること。
+   */
+  slotKeysOf(decl: ts.Node): { keys: string[]; external: boolean } {
+    const keys: string[] = [];
+    let external = false;
+    const push = (d: ts.Node): void => {
+      const k = this.slotKey(d);
+      if (k === undefined) external = true;
+      else if (!keys.includes(k)) keys.push(k);
+    };
+    push(decl);
+    if (ts.isBindingElement(decl) && ts.isObjectBindingPattern(decl.parent)) {
+      const name = propertyNameText(decl.propertyName ?? decl.name);
+      if (name !== undefined) {
+        const t = this.ctx.checker.getTypeAtLocation(decl.parent);
+        for (const m of this.memberDeclarations(t, name)) push(m);
+      }
+    }
+    return { keys, external };
+  }
+
+  /**
+   * 受け口の集合から値の流れをたどる（BR1.2）。受け口ごとに経由 0・戻り値 0 から幅優先でたどり、結果の和を取る。
+   * 上限に当たらなかった受け口の結果は使い回す（BR1.9）。
+   */
+  traceSlots(keys: readonly string[]): FlowResult {
+    const out: FlowResult = { candidates: new Set(), unknown: false, limit: false };
+    for (const k of keys) {
+      const r = this.traceOne(k);
+      for (const c of r.candidates) out.candidates.add(c);
+      out.unknown ||= r.unknown;
+      out.limit ||= r.limit;
+    }
+    return out;
+  }
+
+  private traceOne(start: string): FlowResult {
+    const cached = this.traceCache.get(start);
+    if (cached) return cached;
+    const result: FlowResult = { candidates: new Set(), unknown: false, limit: false };
+    // 受け口ごとに、見た段数の組（経由・戻り値）の一覧。どの組にも負ける組では見直さない。
+    const seen = new Map<string, [number, number][]>();
+    const queue: [string, number, number][] = [];
+    const enqueue = (key: string, via: number, ret: number): void => {
+      const list = seen.get(key) ?? [];
+      if (list.some(([v, r]) => v <= via && r <= ret)) return;
+      list.push([via, ret]);
+      seen.set(key, list);
+      queue.push([key, via, ret]);
+    };
+    enqueue(start, 0, 0);
+    for (let head = 0; head < queue.length; head++) {
+      const [key, via, ret] = queue[head]!;
+      for (const v of this.flowsBySlot.get(key) ?? []) {
+        try {
+          this.evaluateValue(v, via, ret, result, enqueue);
+        } catch {
+          // 型チェッカーの例外は出どころ不明とする（推測で辺を作らない。FR1.6）。
+          result.unknown = true;
+        }
+      }
+    }
+    if (!result.limit) this.traceCache.set(start, result);
+    return result;
+  }
+
+  private evaluateValue(v: FlowValue, via: number, ret: number, res: FlowResult, enqueue: Enqueue): void {
+    const checker = this.ctx.checker;
+    if (v.memberName !== undefined) {
+      // 展開の値のメンバー：そのメンバーへのプロパティのアクセスとして見る。
+      const t = checker.getTypeAtLocation(v.node);
+      const decls = (t.flags & ts.TypeFlags.Any) !== 0 ? [] : this.memberDeclarations(t, v.memberName);
+      if (decls.length === 0) res.unknown = true;
+      else this.evaluateDeclarations(decls, via, ret, res, enqueue);
+      return;
+    }
+    const n = v.node;
+    if (ts.isShorthandPropertyAssignment(n)) {
+      this.evaluateSymbol(checker.getShorthandAssignmentValueSymbol(n), via, ret, res, enqueue);
+    } else if (ts.isMethodDeclaration(n)) {
+      if (n.body) res.candidates.add(n);
+      else res.unknown = true;
+    } else if (ts.isSpreadElement(n)) {
+      res.unknown = true;
+    } else if (ts.isExpression(n)) {
+      this.evaluateExpression(n, via, ret, res, enqueue);
+    } else {
+      res.unknown = true;
+    }
+  }
+
+  private evaluateExpression(e0: ts.Expression, via: number, ret: number, res: FlowResult, enqueue: Enqueue): void {
+    const checker = this.ctx.checker;
+    const e = stripExpression(e0);
+    if (ts.isArrowFunction(e) || ts.isFunctionExpression(e) || ts.isClassExpression(e)) {
+      res.candidates.add(e);
+    } else if (ts.isIdentifier(e) || ts.isPropertyAccessExpression(e)) {
+      // 型が any の値は出どころ不明。
+      if ((checker.getTypeAtLocation(e).flags & ts.TypeFlags.Any) !== 0) {
+        res.unknown = true;
+        return;
+      }
+      this.evaluateSymbol(checker.getSymbolAtLocation(ts.isPropertyAccessExpression(e) ? e.name : e), via, ret, res, enqueue);
+    } else if (ts.isCallExpression(e)) {
+      const callee = stripExpression(e.expression);
+      if (isKnownWrapperCallee(callee)) {
+        // 値をそのまま返す既知の包み：最初の引数の値をそのまま見る（段数は足さない）。
+        const first = e.arguments[0];
+        if (first && !ts.isSpreadElement(first)) this.evaluateExpression(first, via, ret, res, enqueue);
+        else res.unknown = true;
+        return;
+      }
+      const fn = this.sourceFunctionOf(callee);
+      const key = fn ? this.slotKey(fn) : undefined;
+      if (key === undefined) res.unknown = true;
+      else if (ret + 1 > FLOW_MAX_RETURN) res.limit = true;
+      else enqueue(key, via, ret + 1);
+    } else if (ts.isConditionalExpression(e)) {
+      this.evaluateExpression(e.whenTrue, via, ret, res, enqueue);
+      this.evaluateExpression(e.whenFalse, via, ret, res, enqueue);
+    } else if (
+      ts.isBinaryExpression(e) &&
+      (e.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken ||
+        e.operatorToken.kind === ts.SyntaxKind.BarBarToken ||
+        e.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken)
+    ) {
+      this.evaluateExpression(e.left, via, ret, res, enqueue);
+      this.evaluateExpression(e.right, via, ret, res, enqueue);
+    } else {
+      // リテラル・外部の値・そのほかの式は出どころ不明。
+      res.unknown = true;
+    }
+  }
+
+  private evaluateSymbol(symbol: ts.Symbol | undefined, via: number, ret: number, res: FlowResult, enqueue: Enqueue): void {
+    let s = symbol;
+    if (s && (s.flags & ts.SymbolFlags.Alias) !== 0) s = this.ctx.checker.getAliasedSymbol(s);
+    const decls = s?.declarations ?? [];
+    if (decls.length === 0) {
+      res.unknown = true;
+      return;
+    }
+    this.evaluateDeclarations(decls, via, ret, res, enqueue);
+  }
+
+  private evaluateDeclarations(decls: readonly ts.Node[], via: number, ret: number, res: FlowResult, enqueue: Enqueue): void {
+    const hasBody = decls.some((d) => isFunctionLikeWithBody(d));
+    for (const d of decls) {
+      const inProject = this.projectRelativePath(d.getSourceFile()) !== undefined && !d.getSourceFile().isDeclarationFile;
+      if (isFunctionLikeWithBody(d)) {
+        if (inProject) res.candidates.add(d);
+        else res.unknown = true;
+      } else if (ts.isFunctionDeclaration(d) || ts.isMethodDeclaration(d)) {
+        // 本体のないオーバーロードのシグネチャは、同じ記号の実装に任せる。abstract などは出どころ不明。
+        if (!hasBody) res.unknown = true;
+      } else if (ts.isClassDeclaration(d)) {
+        if (inProject) res.candidates.add(d);
+        else res.unknown = true;
+      } else if (isSlotDeclaration(d)) {
+        const { keys, external } = this.slotKeysOf(d);
+        if (external) res.unknown = true;
+        for (const k of keys) {
+          if (via + 1 > FLOW_MAX_VIA) res.limit = true;
+          else enqueue(k, via + 1, ret);
+        }
+      } else {
+        res.unknown = true;
+      }
+    }
+  }
+
+  /** 呼び出し先の式が指すソース（除外していないファイル）の関数。戻り値の受け口の鍵になる。 */
+  private sourceFunctionOf(callee: ts.Expression): ts.Node | undefined {
+    const nameNode = ts.isIdentifier(callee) ? callee : ts.isPropertyAccessExpression(callee) ? callee.name : undefined;
+    if (!nameNode) return undefined;
+    let s = this.ctx.checker.getSymbolAtLocation(nameNode);
+    if (s && (s.flags & ts.SymbolFlags.Alias) !== 0) s = this.ctx.checker.getAliasedSymbol(s);
+    for (const d of s?.declarations ?? []) {
+      if (this.targetRelativePath(d.getSourceFile()) === undefined) continue;
+      if ((ts.isFunctionDeclaration(d) || ts.isMethodDeclaration(d)) && d.body) return d;
+      if (ts.isVariableDeclaration(d) && d.initializer) {
+        let init = stripExpression(d.initializer);
+        while (ts.isCallExpression(init) && isKnownWrapperCallee(stripExpression(init.expression)) && init.arguments[0]) {
+          init = stripExpression(init.arguments[0]);
+        }
+        if (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) return init;
+      }
+    }
+    return undefined;
+  }
+
+  /**
+   * 継承で集めた実装（BR1.3）。member を持つ型（クラスかインターフェース）を祖先に持つソースのクラスごとに、
+   * 同じ名前のメンバーを型チェッカーで求め（受け継いだものを含む）、本体のある実装を返す。同じ実装は 1 つにまとめる。
+   */
+  implementationsOf(member: ts.Declaration): ts.Node[] {
+    const parent = member.parent;
+    if (!(ts.isClassDeclaration(parent) || ts.isClassExpression(parent) || ts.isInterfaceDeclaration(parent))) return [];
+    const name = propertyNameText((member as ts.NamedDeclaration).name as ts.PropertyName | undefined);
+    const key = this.slotKey(parent);
+    if (name === undefined || key === undefined) return [];
+    const out: ts.Node[] = [];
+    for (const cls of this.descendantsByType.get(key) ?? []) {
+      const type = this.instanceTypeOf(cls);
+      for (const d of type?.getProperty(name)?.declarations ?? []) {
+        let impl: ts.Node | undefined;
+        if (ts.isMethodDeclaration(d) && d.body && !hasStatic(d)) impl = d;
+        else if (ts.isPropertyDeclaration(d) && d.initializer && !hasStatic(d)) {
+          const init = stripExpression(d.initializer);
+          if (ts.isArrowFunction(init) || ts.isFunctionExpression(init)) impl = init;
+        }
+        if (impl && !out.includes(impl)) out.push(impl);
+      }
+    }
+    return out;
+  }
+
+  /** ソースのクラスを祖先に持つクラスがあるか（上書きの確かめを省くため）。 */
+  hasDescendants(typeDecl: ts.Node): boolean {
+    const key = this.slotKey(typeDecl);
+    return key !== undefined && (this.descendantsByType.get(key)?.length ?? 0) > 0;
+  }
+
+  private instanceTypeOf(cls: ClassLike): ts.Type | undefined {
+    const checker = this.ctx.checker;
+    if (cls.name) {
+      const s = checker.getSymbolAtLocation(cls.name);
+      if (s) return checker.getDeclaredTypeOfSymbol(s);
+    }
+    return checker.getTypeAtLocation(cls).getConstructSignatures()[0]?.getReturnType();
   }
 
   private add(slotDecl: ts.Node, value: ts.Node, relativePath: string, sf: ts.SourceFile, memberName?: string): void {
@@ -276,6 +545,23 @@ export class FlowIndex {
     };
     walk(cls);
   }
+}
+
+type Enqueue = (key: string, via: number, ret: number) => void;
+
+function hasStatic(n: ts.Node): boolean {
+  return ts.canHaveModifiers(n) && (ts.getModifiers(n) ?? []).some((m) => m.kind === ts.SyntaxKind.StaticKeyword);
+}
+
+/** 既知の包み（useCallback・memo・forwardRef、React. を付けたもの）の呼び出し先か。 */
+export function isKnownWrapperCallee(callee: ts.Expression): boolean {
+  if (ts.isIdentifier(callee)) return KNOWN_WRAPPERS.has(callee.text);
+  return (
+    ts.isPropertyAccessExpression(callee) &&
+    ts.isIdentifier(callee.expression) &&
+    callee.expression.text === "React" &&
+    KNOWN_WRAPPERS.has(callee.name.text)
+  );
 }
 
 function compareMember(a: FlowValue, b: FlowValue): number {
