@@ -26,14 +26,22 @@
 | 命令 | 結果 |
 |---|---|
 | `node --test test/exclude.test.ts` | 8 件、成功 8・失敗 0 |
-| `node --test test/flow.test.ts` | 10 件、成功 10・失敗 0 |
-| `node --test test/exclude.test.ts test/flow.test.ts test/graph.test.ts test/e2e.test.ts`（この作業の命令） | 35 件、成功 35・失敗 0 |
-| `npm test`（全体。`exclude.test.ts`・`flow.test.ts` を足した） | 64 件、成功 64・失敗 0（既存 42 件＋新規 22 件） |
+| `node --test test/flow.test.ts` | 13 件、成功 13・失敗 0 |
+| `node --test test/exclude.test.ts test/flow.test.ts test/graph.test.ts test/e2e.test.ts`（この作業の命令） | 38 件、成功 38・失敗 0 |
+| `npm test`（全体。`exclude.test.ts`・`flow.test.ts` を足した） | 67 件、成功 67・失敗 0（既存 42 件＋新規 25 件） |
 | `npx tsc --noEmit -p tsconfig.json` | 誤りなし |
 | `samples/mastersmith2/compare.ts` の型（`tsconfig.json` の対象外のため、同じ設定で単独に確かめた） | 誤りなし |
 | `node samples/mastersmith2/compare.ts test/fixtures/react-app test/fixtures/react-app/entrypoints.yaml --baseline-dir .`（動くことの確かめ） | 終了コード 0 |
 
-新しいテストの内訳：除外 8（`test/exclude.test.ts`）、値の流れと継承 10（`test/flow.test.ts`）、CLI と report の結合 4（`test/e2e.test.ts`）。
+新しいテストの内訳：除外 8（`test/exclude.test.ts`）、値の流れと継承 13（`test/flow.test.ts`。計画の 10 件に、レビューの指摘 R-05 の 3 件を足した）、CLI と report の結合 4（`test/e2e.test.ts`）。
+
+## レビューの指摘の反映
+
+| 指摘 | 直したファイル | 中身 |
+|---|---|---|
+| R-03 | `src/cli.ts`、`src/reach/reach.ts`、`test/e2e.test.ts` | 起点が除外に当たる誤り（BR2.5）を ① の出力の前に確かめる。units は走査の直後に、ルートの element はルートを読んだ直後に、`checkExcludedEntryPoints` で確かめる。① の行は、ルートを読んで確かめた後に出す。終了コード 1 では標準出力は空（e2e のテストで確かめる）。`computeReach` の中の確かめは、部品として呼ばれたときのために残した |
+| R-04 | `src/output/reportMarkdown.ts`、`test/e2e.test.ts` | 算出方法の「実装へ広げる」の次に「継承による広げでは、除外したファイルの中の子のクラスは候補にも外部にも数えない」の行を足した（振る舞いは変えない） |
+| R-05 | `test/flow.test.ts`、`test/fixtures/flow-app/src/services/returns.ts`・`fanout.ts`・`reuse.ts`（新規） | 戻り値の 4 段の連鎖で FLOW_LIMIT になり今までの辺が残ること、候補の単位が 50 を超えると FLOW_LIMIT になり広げた辺を作らず今までの辺が残ること、使い回しの区別（上限に当たった遠い呼び出しの途中の受け口の結果を、近い呼び出しが受け継がないこと。遠いのが先と近いのが先の両方の順）のテスト 3 件。フィクスチャを足したので、経由の上限のテストの「deepTarget への辺がない」の確かめを start からの辺に絞った |
 
 ## 既存のテストの変更
 
