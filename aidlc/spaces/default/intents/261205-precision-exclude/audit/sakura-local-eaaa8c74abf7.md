@@ -2361,3 +2361,243 @@
 **Source**: template
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:40:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: 3659634f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:40:55Z
+**Event**: SENSOR_PASSED
+**Fire id**: 3659634f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/entities.md
+**Duration ms**: 85
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:40:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: 47d4821b
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:40:55Z
+**Event**: SENSOR_PASSED
+**Fire id**: 47d4821b
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/rules.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:40:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: f8bd9035
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:40:55Z
+**Event**: SENSOR_PASSED
+**Fire id**: f8bd9035
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-spec.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:40:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: 122adee0
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:40:55Z
+**Event**: SENSOR_PASSED
+**Fire id**: 122adee0
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/traceability.json
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:40:55Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1026c56a
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/frontend-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:40:56Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1026c56a
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/frontend-components.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:40:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: b04edf20
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:40:56Z
+**Event**: SENSOR_PASSED
+**Fire id**: b04edf20
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/entities.md
+**Duration ms**: 85
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T13:40:56Z
+**Event**: SENSOR_FIRED
+**Fire id**: 35f5dc1b
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T13:40:56Z
+**Event**: SENSOR_PASSED
+**Fire id**: 35f5dc1b
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/traceability.json
+**Duration ms**: 86
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-05T13:40:56Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: functional-design
+**Details**: Re-entering gate after revision
+**Next Stage**: code-generation
+**Brief Digest**: sha256:18fb42dd0d154ccf82b0a710d0d35afcd223b6316d48a059122c46ca1f82e3e7
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/entities.md=passed; required-sections@aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/rules.md=passed; required-sections@aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-spec.md=passed; required-sections@aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/traceability.json=passed; required-sections@aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/frontend-components.md=passed; upstream-coverage@aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/entities.md=passed; traceability@aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: 683e59ae
+**Question Type**: gate
+**Question Chat**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question Shows**: sha256:5455fe7a736b35779bfd6af303077976e2c4a98e42ed396ab312fd6df0d97d1c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T13:42:10Z
+**Event**: HUMAN_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: person
+**Source**: picker
+**Picked**: ["承認。R-01・R-02 も直して"]
+**Message Id**: 585e630f
+**Open Questions**: af4e470f, 683e59ae
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-design-questions.md","entries":{"Q1":"252a8bee34bf9156","Q2":"69405351d0e3561c","Q3":"bd7f4c781085a6d2"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T13:42:10Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: 機能の設計（改訂版、改訂 1 回目）です。残りは Minor の 2 件です。どう進めますか？\n\nApprove accepts the open review findings R-01 (上限の段数は、その呼び出しの出発点から数えた経由の段数と戻り値の段数であるのに、受け口ごとの結果（候補・不明・上限）を呼び出しをまたいで使い回すと決めてい...) and R-02 (候補がすべて除外したファイルか単位の外にあるとき、外部 1...) as risk; you can also approve and ask for one to be fixed, or reject one as not applying, saying why.
+**Reply**: 承認。R-01・R-02 も直して
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T13:42:15Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T13:42:17Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T13:42:19Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T13:42:21Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T13:42:23Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T13:42:25Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-precision-exclude/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+
+---

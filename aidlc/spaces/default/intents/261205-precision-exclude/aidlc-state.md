@@ -80,7 +80,7 @@
 - [ ] delivery-planning — SKIP
 
 ### CONSTRUCTION PHASE
-- [R] functional-design — EXECUTE
+- [?] functional-design — EXECUTE
 - [ ] nfr-requirements — SKIP
 - [ ] nfr-design — SKIP
 - [ ] infrastructure-design — SKIP
@@ -102,7 +102,7 @@
 - **Current Stage**: functional-design
 - **Next Stage**: code-generation
 - **Status**: Running
-- **Last Updated**: 2026-12-05T13:36:51Z
+- **Last Updated**: 2026-12-05T13:40:56Z
 
 ## Session Resume Point
 - **Last Completed Stage**: requirements-analysis
