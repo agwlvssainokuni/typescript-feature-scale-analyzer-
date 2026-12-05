@@ -13,7 +13,7 @@
   },
   "scripts": {
     "fsa": "node src/cli.ts",
-    "test": "node --test test/core.test.ts test/input.test.ts test/scan.test.ts test/measure.test.ts test/graph.test.ts test/reach.test.ts test/allocation.test.ts test/e2e.test.ts",
+    "test": "node --test test/core.test.ts test/input.test.ts test/scan.test.ts test/exclude.test.ts test/measure.test.ts test/graph.test.ts test/reach.test.ts test/allocation.test.ts test/e2e.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json"
   },
   "dependencies": {
