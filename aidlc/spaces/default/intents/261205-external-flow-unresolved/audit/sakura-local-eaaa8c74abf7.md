@@ -2178,3 +2178,33 @@
 **Stage**: functional-design
 
 ---
+
+## Plan Approval Blocked
+**Timestamp**: 2026-12-05T14:55:53Z
+**Event**: PLAN_APPROVAL_BLOCKED
+**Guard**: plan-approval-guard
+**Reason**: plan-approval
+**Tool**: Bash
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Stage**: code-generation
+**Unit**: (missing marker)
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T14:56:33Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/code-generation-plan.md
+**Context**: construction > code-generation > code-generation-plan.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T14:56:42Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/unit-test-instructions.md
+**Context**: construction > code-generation > unit-test-instructions.md
+
+---
