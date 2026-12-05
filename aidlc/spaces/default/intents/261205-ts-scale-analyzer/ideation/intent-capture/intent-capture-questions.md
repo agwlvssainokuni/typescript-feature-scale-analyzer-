@@ -120,3 +120,19 @@ Does this all look correct before I generate the artifact?
 - Request changes
 
 [Answer]: Looks correct
+
+## Assumption Confirmation
+
+意図の文書と関係者の整理には、確かめていない次の前提が残っています。
+
+- [assumption] 利用者と関係者は、Java 版の設計書（1.4 利用者と関係者）と同じとみなす。開発者本人が依頼者として範囲と優先度を決め、社内のチームのメンバー・PM・マネージャが結果を読み、上長・PMO・顧客は開発者や PM を通して根拠を受け取る。
+- [assumption] Java 版の設計書（`java-feature-scale-analyzer/docs/spec/ja/` の 0〜20 章）を TypeScript 版の要求の出発点とし、Java に固有の規則（シグネチャの形、Maven・Gradle のモジュール、Spring の印、JavaParser など）は後の段階で TypeScript と React に合わせて読み替える。
+- [assumption] React のアプリで何を「機能の起点」とするか（ルート、画面のコンポーネント、イベントの受け口など）は、まだ決まっていない。要求分析で決める。
+- [assumption] 報告の頻度や伝え方の決まりは聞いていない。開発者本人が一人で進める作業なら、特別な決まりは要らないと見込む。
+
+A. Accept assumptions
+B. Convert to follow-up questions
+
+推奨：A。どれも Java 版の設計書から自然に引ける前提か、後の要求分析で決める事項で、今ここで決めなくても進めるため。前提のままで残し、`[assumption]` の印は外しません。
+
+[Answer]: A. Accept assumptions

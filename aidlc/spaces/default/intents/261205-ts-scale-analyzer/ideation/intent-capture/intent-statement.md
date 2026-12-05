@@ -24,7 +24,7 @@
 
 - 既にある Java 版のツールの後継として、TypeScript 版を開発したいという要求である。[desc]
 
-## 範囲の初期の見立て（Initial Scope Signal）
+## Initial Scope Signal
 
 - 作業の進め方（workflow-selected）：`poc`。[scope]
 - ツール全体として最終的に外すものはなく、最終的には Java 版と同じ範囲をめざす。[Q5]
