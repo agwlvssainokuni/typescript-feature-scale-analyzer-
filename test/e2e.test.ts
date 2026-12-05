@@ -112,7 +112,11 @@ test("フィクスチャで終了コード 0・総量の整合 OK・report.md �
     // 画面 → 子のコンポーネント・ハンドラーの関数・共有のフックへの到達（ORDERS は 7 単位、CUSTOMERS は 5 単位）
     assert.match(report, /\| ORDERS \| 受注一覧 \|( [^|]+ \|){6} 7 \|/);
     assert.match(report, /\| CUSTOMERS \| 顧客一覧 \|( [^|]+ \|){6} 5 \|/);
-    assert.match(report, /NO_IMPLEMENTATION（1 件）/);
+    // 実装へ広げたことで変わった期待（NFR4）：OrderRow の props.format(...) は型のリテラルのメンバーの呼び出しで、
+    // 前は NO_IMPLEMENTATION だった。今は値の流れで広げる対象になる。ただしフィクスチャには react の型がなく、
+    // memo で包んだ OrderRow の props が any になって format={formatAmount} の流れ込みが結べないので、NO_VALUE_FLOW になる。
+    assert.match(report, /NO_VALUE_FLOW（1 件）/);
+    assert.doesNotMatch(report, /NO_IMPLEMENTATION（/);
   } finally {
     cleanup(r);
   }
