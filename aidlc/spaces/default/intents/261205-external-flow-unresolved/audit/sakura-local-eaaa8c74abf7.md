@@ -1110,3 +1110,132 @@
 **Stage**: requirements-analysis
 
 ---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T14:45:01Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-design-questions.md
+**Context**: construction > functional-design > functional-design-questions.md
+
+---
+
+## Decision Recorded
+**Timestamp**: 2026-12-05T14:45:03Z
+**Event**: DECISION_RECORDED
+**Stage**: functional-design
+**Decision**: Q1-Q3
+**Options**: Q1: A. 書き方ごとに決める,Q1: B. 1 段だけ,Q2: A. 6 項目・120 字・[],Q2: B. 式は全文,Q3: A. 1 つでもソースならソース,Q3: B. 混在は不明
+**Question Id**: cf3efc93
+**Question Type**: stage-question
+**Question Chat**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question Shows**: sha256:14758d38a8b5462c74c87b473cfdaee4bfc28ab1fe009f475a749c8f5eae5a0c
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T14:45:47Z
+**Event**: HUMAN_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: person
+**Source**: picker
+**Picked**: ["A. 書き方ごとに決める","A. 6 項目・式は 120 字・0 件でも []","A. 1 つでもソースならソース"]
+**Message Id**: 172c1d74
+**Open Questions**: cf3efc93
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-design-questions.md","entries":{"Q1":"ce3569c02915421a","Q2":"ff183a0488b3b6af","Q3":"8c6e3a0cabd8e7b5"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T14:45:48Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [開発] Q1. 分割代入の細かい場合（入れ子・既定値・飛ばした要素・別名・残余要素）の出どころをどう扱いますか？
+**Reply**: A. 書き方ごとに決める
+**Options**: ["A. 書き方ごとに決める","B. 1 段だけ","C. Not yet defined"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T14:45:48Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [開発] Q2. result/unresolved.json の書き方は？
+**Reply**: A. 6 項目・式は 120 字・0 件でも []
+**Options**: ["A. 6 項目・式は 120 字・0 件でも []","B. 式は全文","C. Not yet defined"]
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T14:45:48Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: [開発] Q3. 宣言がソースの中と外の両方にあるとき・宣言が見つからないときは？
+**Reply**: A. 1 つでもソースならソース
+**Options**: ["A. 1 つでもソースならソース","B. 混在は不明","C. Not yet defined"]
+
+---
+
+## Question Answered
+**Timestamp**: 2026-12-05T14:45:50Z
+**Event**: QUESTION_ANSWERED
+**Stage**: functional-design
+**Details**: Q1: A; Q2: A; Q3: A
+**Person Reply**: A. 書き方ごとに決める\nA. 6 項目・式は 120 字・0 件でも []\nA. 1 つでもソースならソース
+**Message Id**: 172c1d74
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T14:45:51Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-design-questions.md
+**Context**: construction > functional-design > functional-design-questions.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T14:46:19Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md
+**Context**: construction > functional-design > entities.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T14:46:53Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T14:47:08Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-spec.md
+**Context**: construction > functional-design > functional-spec.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T14:47:09Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/frontend-components.md
+**Context**: construction > functional-design > frontend-components.md
+
+---
+
+## Artifact Created
+**Timestamp**: 2026-12-05T14:47:18Z
+**Event**: ARTIFACT_CREATED
+**Tool**: Write
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json
+**Context**: construction > functional-design > traceability.json
+
+---
