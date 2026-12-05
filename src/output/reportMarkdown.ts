@@ -13,6 +13,8 @@ import type { ExcludeMatch } from "../scan/exclude.ts";
 
 export const TOOL_VERSION = "0.1.0";
 export const MAX_UNRESOLVED_PER_REASON = 50;
+/** 未解決の全件のファイルの、実行のディレクトリからの相対パス（BR2.2）。 */
+export const UNRESOLVED_JSON_PATH = "result/unresolved.json";
 
 export interface ReportModel {
   runId: string;
@@ -181,7 +183,8 @@ export function renderReport(m: ReportModel): string {
       }
       push("");
       if (list.length > MAX_UNRESOLVED_PER_REASON) {
-        push(`ほかに ${list.length - MAX_UNRESOLVED_PER_REASON} 件あります（この版では一覧のファイルを出しません）。`, "");
+        // 全件は result/unresolved.json に、同じ並び（相対パス・行・列・式・理由・呼び出し元）で書く（BR2.4）。
+        push(`ほかに ${list.length - MAX_UNRESOLVED_PER_REASON} 件あります（全件は ${UNRESOLVED_JSON_PATH}）。`, "");
       }
     }
   }

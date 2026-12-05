@@ -50,7 +50,7 @@
 
 ### 全件のファイル（BR2）
 
-- [ ] **Step 6**：未解決の扱いと `report.md` を直す。（BR2.1・BR2.4、FR2.1・FR2.3）
+- [x] **Step 6**：未解決の扱いと `report.md` を直す。（BR2.1・BR2.4、FR2.1・FR2.3）
   - **列**：`src/graph/callGraph.ts` の `UnresolvedCall` に `column` を足す。呼び出し箇所と同じく、`at` の `getStart` から取る。
   - **並べ方**：`path`・`line`・`column`・`expression`・`reason`・`caller` にする。
   - **report.md**：`src/output/reportMarkdown.ts` で、打ち切ったときの文に「（全件は result/unresolved.json）」を足す。

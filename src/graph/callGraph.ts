@@ -1,5 +1,6 @@
 import path from "node:path";
 import ts from "typescript";
+import { sanitize } from "../core/display.ts";
 import { InternalError } from "../core/errors.ts";
 import { compareStrings } from "../scan/project.ts";
 import type { ScannedProject } from "../scan/project.ts";
@@ -52,12 +53,14 @@ export interface UnresolvedCall {
   reason: UnresolvedReason;
   relativePath: string;
   line: number;
+  /** 呼び出しの式の始まりの列（呼び出し箇所と同じく、計測した本文の行の始まりからの UTF-16 のコード単位、1 から数える。BR2.1）。 */
+  column: number;
 }
 
 export interface CallGraph {
   /** 相対パス・行・列・呼び出し先の順。 */
   callSites: CallSite[];
-  /** 相対パス・行・式の順。 */
+  /** 相対パス・行・列・式（sanitize の加工後）・理由・呼び出し元の順（BR2.1・BR2.2）。 */
   unresolved: UnresolvedCall[];
   externalCallCount: number;
 }
@@ -498,15 +501,20 @@ export function buildCallGraph(ctx: AnalysisContext, excludedNodeKeys: ReadonlyS
     const record = (caller: Unit, at: ts.Node, r: Resolution, kind: CallKind, exprNode: ts.Node): void => {
       const pos = at.getStart(sf);
       const line = lineOfPosition(lines, pos);
+      // 呼び出し箇所と未解決で、同じ位置・同じ数え方の列を使う（BR2.1）。
+      const column = pos - lines.starts[line - 1]! + 1;
       const edge = (unit: Unit): void => {
         callSites.push({
           callerSignature: caller.signature,
           calleeSignature: unit.signature,
           relativePath,
           line,
-          column: pos - lines.starts[line - 1]! + 1,
+          column,
           kind,
         });
+      };
+      const unresolvedCall = (reason: UnresolvedReason): void => {
+        unresolved.push({ callerSignature: caller.signature, expression: expressionText(exprNode, sf), reason, relativePath, line, column });
       };
       if (r.kind === "UNIT") {
         edge(r.unit);
@@ -514,13 +522,11 @@ export function buildCallGraph(ctx: AnalysisContext, excludedNodeKeys: ReadonlyS
         // 候補ごとに同じ位置の辺を作り（FR1.5）、単位にならない候補を外部に数え、理由があれば未解決も記録する（BR1.5）。
         for (const u of r.units) edge(u);
         externalCallCount += r.external;
-        if (r.reason !== undefined) {
-          unresolved.push({ callerSignature: caller.signature, expression: expressionText(exprNode, sf), reason: r.reason, relativePath, line });
-        }
+        if (r.reason !== undefined) unresolvedCall(r.reason);
       } else if (r.kind === "EXTERNAL") {
         externalCallCount += 1;
       } else {
-        unresolved.push({ callerSignature: caller.signature, expression: expressionText(exprNode, sf), reason: r.reason, relativePath, line });
+        unresolvedCall(r.reason);
       }
     };
     const reference = (caller: Unit, arg: ts.Expression): void => {
@@ -560,12 +566,21 @@ export function buildCallGraph(ctx: AnalysisContext, excludedNodeKeys: ReadonlyS
       compareStrings(a.callerSignature, b.callerSignature) ||
       compareStrings(a.kind, b.kind),
   );
-  unresolved.sort(
-    (a, b) =>
-      compareStrings(a.relativePath, b.relativePath) ||
-      a.line - b.line ||
-      compareStrings(a.expression, b.expression) ||
-      compareStrings(a.reason, b.reason),
-  );
+  unresolved.sort(compareUnresolved);
   return { callSites, unresolved, externalCallCount };
+}
+
+/**
+ * 未解決の並べ方（BR2.1・BR2.2）：相対パス・行・列・式・理由・呼び出し元の全順序。
+ * 式は result/unresolved.json に書くのと同じ sanitize の加工をした文字列で比べる。report.md の一覧も同じ順になる。
+ */
+export function compareUnresolved(a: UnresolvedCall, b: UnresolvedCall): number {
+  return (
+    compareStrings(a.relativePath, b.relativePath) ||
+    a.line - b.line ||
+    a.column - b.column ||
+    compareStrings(sanitize(a.expression), sanitize(b.expression)) ||
+    compareStrings(a.reason, b.reason) ||
+    compareStrings(a.callerSignature, b.callerSignature)
+  );
 }
