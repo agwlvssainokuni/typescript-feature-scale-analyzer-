@@ -67,6 +67,11 @@
 - [x] Step 17：end-to-end のテストを書いて動かす（`test/e2e.test.ts`。CLI を子のプロセスではなく関数として呼ぶ）：フィクスチャで終了コード 0・総量の整合 `OK`・`report.md` の 5 つの節と内訳の和、同じフィクスチャの 2 回の実行で実行 ID・時刻の行を除いて `report.md` と `reconciliation.json` が一致、実行の後に対象ルートが変わらず出力先の外にファイルが増えない、入力の誤り（`featureId` の欠け）で終了コード 1 と出力先に何もできない、細工した按分で終了コード 2。— 要求：FR6.4・FR7.3・NFR1・NFR2・NFR3
 - [x] Step 18：型の確かめ（`npm run typecheck`）と全テストを通し、`code-summary.md` に使い方（`node src/cli.ts analyze ...`）と作ったものをまとめる。— 要求：NFR7
 
+### レビューの指摘への対応（ゲートで依頼された変更）
+
+- [x] Step 19：根の `index` ルートのパスを直す（指摘 R-01）。`src/graph/routes.ts` のオブジェクトの配列と JSX の両方の読み取りで、`index` のルートのパスも `normalizeRoutePath` に通し、根の `index` ルートと、根にある `path` のないレイアウトの直下の `index` ルートのパスが `/` になるようにする。`test/graph.test.ts` に、この 2 つのルートが `/` になり、エントリポイント定義の `path: /` の機能の起点に当たることを確かめるテストを足す。— 要求：FR5.1・FR5.2
+- [x] Step 20：NFR4（出力しない・プラグインを読み込まない）を確かめる小さなテストを足す（指摘 R-03）。`tsconfig.json` に `plugins` を書いた一時のプロジェクトを解析しても、プラグインの読み込みや出力のファイルが起きず、出力（`host.writeFile`）が呼ばれたら内部エラーになることを確かめる。— 要求：NFR4
+
 ## 確かめること（機能以外の要求）
 
 - NFR3・NFR4：ソースに `node:http`・`node:net`・`fetch`・`child_process` を使わない。コンパイラ API は `createProgram` と型チェッカーだけを使い、`emit` を呼ばず、`tsconfig.json` の `plugins` を読み込まない。Step 18 で `grep` で確かめる。

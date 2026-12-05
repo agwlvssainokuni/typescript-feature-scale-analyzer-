@@ -34,7 +34,7 @@
 | `test/input.test.ts` | FR1.2・FR1.3 |
 | `test/scan.test.ts` | FR2.1・FR2.2 |
 | `test/measure.test.ts` | FR3.1〜FR3.7 |
-| `test/graph.test.ts` | FR4.1〜FR4.6・FR5.1 |
+| `test/graph.test.ts` | FR4.1〜FR4.6・FR5.1（根の `index` ルートが `/` になることを含む）・NFR4（出力しない・プラグインを読み込まない） |
 | `test/reach.test.ts` | FR5.2〜FR5.5 |
 | `test/allocation.test.ts` | FR6.1〜FR6.5 |
 | `test/e2e.test.ts` | FR1.1・FR6.4・FR7.1〜FR7.5・NFR1・NFR2・NFR3 |

@@ -112,7 +112,8 @@ export function readRoutes(ctx: AnalysisContext): RouteTable {
           else if (name === "element") element = excludeElement(prop.initializer);
           else if (name === "children" && ts.isArrayLiteralExpression(value)) children = value;
         }
-        const own = index ? parent : routePath !== undefined ? joinRoutePath(parent, routePath) : undefined;
+        // index のルートは親のパスを受け継ぐ。根（親が ""）でも "/" になるよう正規化する（指摘 R-01）。
+        const own = index ? normalizeRoutePath(parent) : routePath !== undefined ? joinRoutePath(parent, routePath) : undefined;
         if (own !== undefined) addRoute(own, obj, element);
         if (children) readObjectRoutes(children, own ?? parent);
       }
@@ -142,7 +143,8 @@ export function readRoutes(ctx: AnalysisContext): RouteTable {
             (ts.isJsxExpression(indexAttr.initializer) && indexAttr.initializer.expression?.kind === ts.SyntaxKind.TrueKeyword));
         const elInit = attr(child, "element")?.initializer;
         const element = elInit && ts.isJsxExpression(elInit) && elInit.expression ? excludeElement(elInit.expression) : undefined;
-        const own = index ? parent : routePath !== undefined ? joinRoutePath(parent, routePath) : undefined;
+        // index のルートは親のパスを受け継ぐ。根（親が ""）でも "/" になるよう正規化する（指摘 R-01）。
+        const own = index ? normalizeRoutePath(parent) : routePath !== undefined ? joinRoutePath(parent, routePath) : undefined;
         if (own !== undefined) addRoute(own, child, element);
         if (ts.isJsxElement(child)) readJsxRoutes(child.children, own ?? parent);
       }

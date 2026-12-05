@@ -8,6 +8,8 @@ import { readSource } from "../src/measure/lines.ts";
 import { measureFile } from "../src/measure/units.ts";
 import { buildCallGraph, createAnalysisContext } from "../src/graph/callGraph.ts";
 import { joinRoutePath, normalizeRoutePath, readRoutes } from "../src/graph/routes.ts";
+import { computeReach } from "../src/reach/reach.ts";
+import { InternalError } from "../src/core/errors.ts";
 
 const TSCONFIG = JSON.stringify({
   compilerOptions: { jsx: "preserve", strict: true, target: "es2022", module: "esnext", moduleResolution: "bundler" },
@@ -155,6 +157,129 @@ test("2 つの書き方のルートからパスと element の単位を読み、
   );
   // App の中の <Routes>・<Route> は外部の呼び出しで、element の <Page /> と <Shell /> は呼び出し箇所にならない
   assert.equal(graph.callSites.filter((c) => c.callerSignature === "src/App.tsx#App").length, 0);
+});
+
+test("根の index ルートと、根の path のないレイアウトの直下の index ルートは / になり、path: / の機能の起点になる（FR5.1・FR5.2、指摘 R-01）", () => {
+  const { routes, graph } = analyze({
+    "src/pages.tsx": [
+      "export function Home() { return <div />; }",
+      "export function Layout() { return <main />; }",
+      "export function Dashboard() { return <section />; }",
+      "export function Top() { return <p />; }",
+      "export function Shell() { return <nav />; }",
+      "",
+    ].join("\n"),
+    // オブジェクトの配列：根の index と、根の path のないレイアウトの直下の index
+    "src/router.tsx": [
+      'import { createBrowserRouter, createHashRouter } from "react-router-dom";',
+      'import { Home, Layout, Dashboard } from "./pages";',
+      "export const a = createBrowserRouter([{ index: true, element: <Home /> }]);",
+      "export const b = createHashRouter([{ element: <Layout />, children: [{ index: true, element: <Dashboard /> }] }]);",
+      "",
+    ].join("\n"),
+    // JSX：根の index と、根の path のないレイアウトの直下の index
+    "src/App.tsx": [
+      'import { Routes, Route } from "react-router-dom";',
+      'import { Top, Shell, Layout } from "./pages";',
+      "export function App() {",
+      "  return (",
+      "    <>",
+      "      <Routes>",
+      "        <Route index element={<Top />} />",
+      "      </Routes>",
+      "      <Routes>",
+      "        <Route element={<Layout />}>",
+      "          <Route index element={<Shell />} />",
+      "        </Route>",
+      "      </Routes>",
+      "    </>",
+      "  );",
+      "}",
+      "",
+    ].join("\n"),
+  });
+  assert.deepEqual(
+    routes.routes.map((r) => [r.path, r.relativePath, r.elementUnit?.signature]),
+    [
+      ["/", "src/App.tsx", "src/pages.tsx#Top"],
+      ["/", "src/App.tsx", "src/pages.tsx#Shell"],
+      ["/", "src/router.tsx", "src/pages.tsx#Home"],
+      ["/", "src/router.tsx", "src/pages.tsx#Dashboard"],
+    ],
+  );
+  // エントリポイント定義の path: / が 4 つのルートに一致し、その element の単位が起点になる（NO_ROUTE の警告は出ない）
+  const reach = computeReach([{ featureId: "HOME", description: undefined, routes: [{ path: "/", line: 1 }] }], routes.routes, graph.callSites);
+  assert.deepEqual(reach.warnings, []);
+  assert.deepEqual(
+    reach.reaches.filter((r) => r.reachKind === "ENTRY_POINT").map((r) => r.signature),
+    ["src/pages.tsx#Dashboard", "src/pages.tsx#Home", "src/pages.tsx#Shell", "src/pages.tsx#Top"],
+  );
+});
+
+/** ディレクトリの配下のすべてのファイルの相対パス（`/` 区切り、辞書順）。 */
+function listFiles(dir: string, prefix = ""): string[] {
+  const out: string[] = [];
+  for (const d of fs.readdirSync(path.join(dir, prefix), { withFileTypes: true })) {
+    const rel = prefix === "" ? d.name : `${prefix}/${d.name}`;
+    if (d.isDirectory()) out.push(...listFiles(dir, rel));
+    else out.push(rel);
+  }
+  return out.sort();
+}
+
+test("tsconfig.json の plugins を読み込まず、出力のファイルを作らず、ホストの writeFile は内部エラーになる（NFR4、指摘 R-03）", () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fsa-"));
+  try {
+    const marker = path.join(dir, "PLUGIN_LOADED");
+    const files: Record<string, string> = {
+      "tsconfig.json": JSON.stringify({
+        compilerOptions: {
+          jsx: "preserve",
+          strict: true,
+          target: "es2022",
+          module: "esnext",
+          moduleResolution: "bundler",
+          outDir: "dist",
+          declaration: true,
+          plugins: [{ name: "fsa-test-plugin" }],
+        },
+        include: ["src"],
+      }),
+      // 読み込まれたら目印のファイルを書くプラグイン。読み込まれなければ目印はできない。
+      "node_modules/fsa-test-plugin/package.json": JSON.stringify({ name: "fsa-test-plugin", main: "index.js" }),
+      "node_modules/fsa-test-plugin/index.js": `require("fs").writeFileSync(${JSON.stringify(marker)}, "loaded");\nmodule.exports = () => ({ create: (info) => info.languageService });\n`,
+      "src/a.ts": "export function f(): number { return 1; }\nexport function g(): number { return f(); }\n",
+    };
+    for (const [rel, content] of Object.entries(files)) {
+      const abs = path.join(dir, rel);
+      fs.mkdirSync(path.dirname(abs), { recursive: true });
+      fs.writeFileSync(abs, content);
+    }
+    const before = listFiles(dir);
+
+    const scanned = scanProject(dir);
+    assert.equal(scanned.compilerOptions.plugins, undefined);
+    const measurements = scanned.files.map((f) => measureFile(f.relativePath, readSource(f.absolutePath)));
+    const ctx = createAnalysisContext(scanned, measurements);
+    assert.equal(ctx.program.getCompilerOptions().plugins, undefined);
+    assert.equal(ctx.program.getCompilerOptions().noEmit, true);
+    const routes = readRoutes(ctx);
+    const graph = buildCallGraph(ctx, routes.excludedNodeKeys);
+    assert.deepEqual(graph.callSites.map((c) => [c.callerSignature, c.calleeSignature]), [["src/a.ts#g", "src/a.ts#f"]]);
+
+    // プラグインは読み込まれず、dist などの出力のファイルもできない
+    assert.equal(fs.existsSync(marker), false);
+    assert.deepEqual(listFiles(dir), before);
+
+    // ホストの writeFile が呼ばれたら内部エラーになり、ファイルはできない
+    assert.throws(
+      () => ctx.host.writeFile(path.join(dir, "dist", "a.js"), "x", false),
+      (e: unknown) => e instanceof InternalError && /emit is not allowed/.test(e.message),
+    );
+    assert.deepEqual(listFiles(dir), before);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 test("パスの正規化と結合（FR5.1・FR5.2）", () => {

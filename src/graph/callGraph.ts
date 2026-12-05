@@ -56,6 +56,8 @@ export type Resolution =
 /** 型チェッカーと、宣言から単位を引く索引。 */
 export interface AnalysisContext {
   program: ts.Program;
+  /** プログラムのホスト。writeFile は呼ばれたら内部エラーにする（NFR4。出力しないことをテストで確かめるために公開する）。 */
+  host: ts.CompilerHost;
   checker: ts.TypeChecker;
   /** 解析できたファイルの、プログラムの中の構文木（相対パスの辞書順）。 */
   sourceFiles: { relativePath: string; sourceFile: ts.SourceFile; measurement: FileMeasurement }[];
@@ -115,7 +117,7 @@ export function createAnalysisContext(scanned: ScannedProject, measurements: rea
     sourceFiles.push({ relativePath: m.relativePath, sourceFile: sf, measurement: m });
   }
   sourceFiles.sort((a, b) => compareStrings(a.relativePath, b.relativePath));
-  return { program, checker, sourceFiles, unitByDeclaration, classByDeclaration, relativeByFileName };
+  return { program, host, checker, sourceFiles, unitByDeclaration, classByDeclaration, relativeByFileName };
 }
 
 function stripParens(e: ts.Expression): ts.Expression {

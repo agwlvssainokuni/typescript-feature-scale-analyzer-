@@ -46,13 +46,20 @@ node src/cli.ts analyze --project-root test/fixtures/react-app --entrypoints tes
 
 | コマンド | 結果 |
 |---|---|
-| `node --test test/core.test.ts test/input.test.ts test/scan.test.ts test/measure.test.ts test/graph.test.ts test/reach.test.ts test/allocation.test.ts test/e2e.test.ts` | 35 件中 35 件が通過（core 5、input 4、scan 3、measure 7、graph 5、reach 2、allocation 4、e2e 5） |
+| `node --test test/core.test.ts test/input.test.ts test/scan.test.ts test/measure.test.ts test/graph.test.ts test/reach.test.ts test/allocation.test.ts test/e2e.test.ts` | 37 件中 37 件が通過（core 5、input 4、scan 3、measure 7、graph 7、reach 2、allocation 4、e2e 5） |
 | `npx tsc --noEmit -p tsconfig.json` | 誤り 0 件 |
 | `grep -rnE "node:http\|node:net\|node:https\|child_process\|fetch\(\|\.emit\(\|plugins" src/` | `src/scan/project.ts` の `delete compilerOptions.plugins;`（plugins を読み込まないための行）だけ |
 
 フィクスチャでの実行：ファイル 12 件、単位 14 件、呼び出し箇所 10 件、未解決の呼び出し 1 件（`props.format(...)` が `NO_IMPLEMENTATION`）、総量の整合 `OK`、終了コード 0。到達した単位は `ORDERS` が 7、`CUSTOMERS` が 5。
 
 カバレッジは測っていない（poc の Minimal の方針に行のカバレッジの下限はない）。
+
+## レビューの指摘への対応（ゲートで依頼された変更）
+
+- **根の `index` ルート（指摘 R-01）**：`src/graph/routes.ts` で `index` のルートのパスも正規化し、根の `index` ルートと、根のレイアウトの直下の `index` ルートが `/` になるようにした。`test/graph.test.ts` に、オブジェクトの配列と JSX の 2 つの書き方の 4 つの場合が `/` になり、`path: /` の機能の起点に当たるテストを足した。
+- **NFR4 のテスト（指摘 R-03）**：`test/graph.test.ts` に、`plugins` を書いた `tsconfig.json` のプロジェクトを解析してもプラグインが読み込まれず出力のファイルもできないこと、ホストの `writeFile` を呼ぶと内部エラーになることのテストを足した。このテストのために、`src/graph/callGraph.ts` の `AnalysisContext` にコンパイラのホスト（`host`）の項目を足した（動きは変えていない）。
+- **注意（指摘 R-02）**：`react` を入れていない対象では、`useState` の戻り値の `setA(1)` のように、取り込めない関数の戻り値から出た値の呼び出しが `any` の型になり、`RECEIVER_UNKNOWN` の未解決になると見込まれる（要求 FR4.4 は取り込めない記号への呼び出しだけを外部とするので、要求どおりの動き）。実際のアプリで試すと未解決が増えるおそれがある。
+- **注意（指摘 R-04）**：型の誤りで同じ名前の関数宣言が重なるファイルがあると、シグネチャの重複で内部エラー（終了コード 3）になり、実行全体が止まる（要求 FR3.4 どおり）。PoC の結果を見て、解析不可として続けるかを全範囲の作業で決める。
 
 ## 書いたが動かしていないテスト
 

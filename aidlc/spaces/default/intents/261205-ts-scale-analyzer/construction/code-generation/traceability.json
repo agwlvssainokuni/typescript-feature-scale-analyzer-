@@ -35,10 +35,10 @@
     { "id": "FR7.3", "status": "OK", "target": "src/output/reportMarkdown.ts" },
     { "id": "FR7.4", "status": "OK", "target": "src/cli.ts" },
     { "id": "FR7.5", "status": "OK", "target": "src/cli.ts" },
-    { "id": "NFR1", "status": "OK", "target": "test/e2e.test.ts" },
+    { "id": "NFR1", "status": "OK", "target": "src/cli.ts" },
     { "id": "NFR2", "status": "OK", "target": "src/output/reportMarkdown.ts" },
-    { "id": "NFR3", "status": "OK", "target": "test/e2e.test.ts" },
-    { "id": "NFR4", "status": "OK", "target": "src/scan/project.ts" },
+    { "id": "NFR3", "status": "OK", "target": "src/output/runDirectory.ts" },
+    { "id": "NFR4", "status": "OK", "target": "src/graph/callGraph.ts" },
     { "id": "NFR5", "status": "OK", "target": "src/output/reconciliation.ts" },
     { "id": "NFR6", "status": "OK", "target": "src/core/display.ts" },
     { "id": "NFR7", "status": "OK", "target": "test/e2e.test.ts" }
