@@ -156,8 +156,8 @@ export function main(argv: readonly string[], env: CliEnvironment = defaultEnvir
       }
     });
 
-    const runDir = createRunDirectory(path.resolve(env.cwd, outputDir), { now: env.now, randomBytes: env.randomBytes });
-    runDirPath = runDir.path;
+    // 開始時刻はここで決め、実行のディレクトリは起点の確かめ（BR2.5）が通ってから作る（入力の誤りでは出力先に何も作らない）。
+    const startedAt = env.now();
     const unitCount = measurements.reduce((n, m) => n + m.units.length, 0);
     // 除外を指定したときだけ、外したファイルの数を書き添える（指定のないときは前の版と同じ出力にする）。
     const excludedNote = excludes.length > 0 ? `、除外 ${scanned.excludedFiles.length} 件` : "";
@@ -168,7 +168,10 @@ export function main(argv: readonly string[], env: CliEnvironment = defaultEnvir
     const routeTable = readRoutes(ctx);
     const graph = buildCallGraph(ctx, routeTable.excludedNodeKeys);
     const unitSignatures = new Set(measurements.flatMap((m) => m.units.map((u) => u.signature)));
-    const reach = computeReach(definition.features, routeTable.routes, graph.callSites, unitSignatures);
+    const excludedFiles = new Set(scanned.excludedFiles.map((f) => f.relativePath));
+    const reach = computeReach(definition.features, routeTable.routes, graph.callSites, unitSignatures, excludedFiles);
+    const runDir = createRunDirectory(path.resolve(env.cwd, outputDir), { now: () => startedAt, randomBytes: env.randomBytes });
+    runDirPath = runDir.path;
     for (const w of reach.warnings) {
       if (w.reason === "UNIT_NOT_FOUND") {
         env.stderr(`警告：機能 ${sanitize(w.featureId)} の起点のシグネチャ ${sanitize(w.path)} に一致する単位がありません（ほかの起点の解析は続けます）。\n`);

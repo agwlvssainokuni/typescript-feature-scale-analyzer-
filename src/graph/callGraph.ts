@@ -65,6 +65,8 @@ export interface AnalysisContext {
   classByDeclaration: Map<string, ClassInfo>;
   /** 正規化した絶対パスから相対パスへ（対象のファイルだけ）。 */
   relativeByFileName: Map<string, string>;
+  /** 正規化した絶対パスから相対パスへ（--exclude で外したファイルだけ。BR1.4・BR2.5）。 */
+  excludedRelativeByFileName: Map<string, string>;
 }
 
 function normalizeFileName(fileName: string): string {
@@ -85,6 +87,8 @@ export function createAnalysisContext(scanned: ScannedProject, measurements: rea
     byFileName.set(key, m);
     relativeByFileName.set(key, file.relativePath);
   }
+  const excludedRelativeByFileName = new Map<string, string>();
+  for (const file of scanned.excludedFiles ?? []) excludedRelativeByFileName.set(normalizeFileName(file.absolutePath), file.relativePath);
 
   const options: ts.CompilerOptions = { ...scanned.compilerOptions, noEmit: true };
   const host = ts.createCompilerHost(options, true);
@@ -117,7 +121,7 @@ export function createAnalysisContext(scanned: ScannedProject, measurements: rea
     sourceFiles.push({ relativePath: m.relativePath, sourceFile: sf, measurement: m });
   }
   sourceFiles.sort((a, b) => compareStrings(a.relativePath, b.relativePath));
-  return { program, host, checker, sourceFiles, unitByDeclaration, classByDeclaration, relativeByFileName };
+  return { program, host, checker, sourceFiles, unitByDeclaration, classByDeclaration, relativeByFileName, excludedRelativeByFileName };
 }
 
 function stripParens(e: ts.Expression): ts.Expression {
@@ -245,6 +249,22 @@ export class Resolver {
       return byDecl ?? { kind: "UNRESOLVED", reason: "RECEIVER_UNKNOWN" };
     } catch {
       return { kind: "UNRESOLVED", reason: "RESOLVER_ERROR" };
+    }
+  }
+
+  /** 呼び出し先の式（JSX のタグなど）の宣言が --exclude で外したファイルにあれば、その相対パス（BR2.5）。 */
+  excludedFileOf(callee: ts.Expression | ts.JsxTagNameExpression): string | undefined {
+    try {
+      if (ts.isJsxNamespacedName(callee as ts.Node)) return undefined;
+      const e = stripParens(callee as ts.Expression);
+      const symbol = this.symbolAt(ts.isPropertyAccessExpression(e) ? e.name : e);
+      for (const d of symbol?.declarations ?? []) {
+        const rel = this.ctx.excludedRelativeByFileName.get(normalizeFileName(d.getSourceFile().fileName));
+        if (rel !== undefined) return rel;
+      }
+      return undefined;
+    } catch {
+      return undefined;
     }
   }
 

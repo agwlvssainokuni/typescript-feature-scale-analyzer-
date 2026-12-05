@@ -16,6 +16,8 @@ export interface RouteEntry {
   elementTag: string | undefined;
   /** element のタグが指す単位。当たらなければ undefined。 */
   elementUnit: Unit | undefined;
+  /** element のタグの宣言が --exclude で外したファイルにあれば、その相対パス（起点の誤りに使う。BR2.5）。 */
+  elementExcludedFile?: string;
 }
 
 export interface RouteTable {
@@ -76,15 +78,19 @@ export function readRoutes(ctx: AnalysisContext): RouteTable {
     const addRoute = (routePath: string, at: ts.Node, element: ts.Expression | undefined): void => {
       let elementTag: string | undefined;
       let elementUnit: Unit | undefined;
+      let elementExcludedFile: string | undefined;
       if (element && (ts.isJsxElement(element) || ts.isJsxSelfClosingElement(element))) {
         const tag = jsxTagName(element);
         elementTag = expressionText(tag, sf);
         if (!isIntrinsicTag(tag)) {
           const r = resolver.resolveCallee(tag, "JSX");
           if (r.kind === "UNIT") elementUnit = r.unit;
+          else elementExcludedFile = resolver.excludedFileOf(tag);
         }
       }
-      routes.push({ path: routePath, relativePath, line: lineOfPosition(lines, at.getStart(sf)), elementTag, elementUnit });
+      const entry: RouteEntry = { path: routePath, relativePath, line: lineOfPosition(lines, at.getStart(sf)), elementTag, elementUnit };
+      if (elementExcludedFile !== undefined) entry.elementExcludedFile = elementExcludedFile;
+      routes.push(entry);
     };
 
     const excludeElement = (element: ts.Expression | undefined): ts.Expression | undefined => {

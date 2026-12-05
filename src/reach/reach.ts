@@ -1,3 +1,5 @@
+import { InputError } from "../core/errors.ts";
+import type { InputIssue } from "../core/errors.ts";
 import { compareStrings } from "../scan/project.ts";
 import type { FeatureSpec } from "../input/entrypoints.ts";
 import type { CallSite } from "../graph/callGraph.ts";
@@ -35,6 +37,44 @@ export function describeWarning(reason: EntryPointWarningReason): string {
   }
 }
 
+const FIX_EXCLUDED_ENTRY =
+  "--exclude のパターンを見直して起点のファイルを外さないようにするか、エントリポイント定義からその起点を外してください。";
+
+/** 起点が除外したファイルにある機能を、機能・定義の順に集める（BR2.5）。 */
+function excludedEntryPointIssues(
+  features: readonly FeatureSpec[],
+  routes: readonly RouteEntry[],
+  excludedFiles: ReadonlySet<string>,
+): InputIssue[] {
+  if (excludedFiles.size === 0) return [];
+  const issues: InputIssue[] = [];
+  for (const feature of features) {
+    for (const r of feature.routes) {
+      const p = normalizeRoutePath(r.path);
+      for (const m of routes) {
+        if (m.path !== p || m.elementExcludedFile === undefined) continue;
+        issues.push({
+          reason: `機能 ${feature.featureId} の起点のパス ${r.path} のルートの element が、除外したファイル ${m.elementExcludedFile} にあります`,
+          line: r.line,
+          item: `${feature.featureId}.routes`,
+          fix: FIX_EXCLUDED_ENTRY,
+        });
+      }
+    }
+    for (const u of feature.units ?? []) {
+      const file = u.signature.split("#")[0]!;
+      if (!excludedFiles.has(file)) continue;
+      issues.push({
+        reason: `機能 ${feature.featureId} の起点のシグネチャ ${u.signature} が、除外したファイル ${file} にあります`,
+        line: u.line,
+        item: `${feature.featureId}.units`,
+        fix: FIX_EXCLUDED_ENTRY,
+      });
+    }
+  }
+  return issues;
+}
+
 export interface ReachResult {
   /** featureId・シグネチャの順。 */
   reaches: ReachRecord[];
@@ -50,13 +90,19 @@ export interface ReachResult {
  * 距離が同じものはシグネチャの辞書順に処理し、1 つの単位は 1 回だけ到達として数える。
  * 機能の units は、unitSignatures（計測したすべての単位のシグネチャ）に完全に一致するものだけを起点にし、
  * 一致しないものは UNIT_NOT_FOUND の警告にして続ける。
+ * 起点（units のシグネチャのファイル、ルートの element の宣言のファイル）が excludedFiles（--exclude で外したファイル）に
+ * あれば、すべて集めて入力の誤り（終了コード 1）にする（BR2.5）。
  */
 export function computeReach(
   features: readonly FeatureSpec[],
   routes: readonly RouteEntry[],
   callSites: readonly CallSite[],
   unitSignatures: ReadonlySet<string> = new Set(),
+  excludedFiles: ReadonlySet<string> = new Set(),
 ): ReachResult {
+  const excludedIssues = excludedEntryPointIssues(features, routes, excludedFiles);
+  if (excludedIssues.length > 0) throw new InputError(excludedIssues);
+
   const edges = new Map<string, Set<string>>();
   for (const c of callSites) {
     let s = edges.get(c.callerSignature);
