@@ -37,7 +37,12 @@ export const KNOWN_WRAPPERS: ReadonlySet<string> = new Set(["useCallback", "memo
 export interface FlowResult {
   /** 候補の実装（関数の式・アロー関数・本体のある関数やメソッドの宣言・クラス）。 */
   candidates: Set<ts.Node>;
-  /** 出どころ不明の値があったか。 */
+  /**
+   * 外部の出どころがあったか（BR1.1・BR1.2・BR1.5）。ソースの外で宣言された関数の呼び出しの結果、
+   * ソースの外で宣言された値とそのプロパティ、除外したファイルの値。外部の出どころはそこで止まり、先へはたどらない。
+   */
+  external: boolean;
+  /** 本当に不明な出どころがあったか（any・リテラル・宣言のない記号・型チェッカーの失敗など。外部の出どころは入れない）。 */
   unknown: boolean;
   /** 上限に当たったか。 */
   limit: boolean;
@@ -133,6 +138,45 @@ export class FlowIndex {
     return this.ctx.relativeByFileName.get(normalizeFileName(sf.fileName));
   }
 
+  /** 宣言がソース（計測の対象の、.d.ts でないファイル）にあるか（BR1.1）。 */
+  isSourceDeclaration(decl: ts.Node): boolean {
+    const sf = decl.getSourceFile();
+    return !sf.isDeclarationFile && this.targetRelativePath(sf) !== undefined;
+  }
+
+  /** 宣言が --exclude で外したファイル（.d.ts でないもの）にあるか。 */
+  isExcludedDeclaration(decl: ts.Node): boolean {
+    const sf = decl.getSourceFile();
+    return !sf.isDeclarationFile && this.ctx.excludedRelativeByFileName.has(normalizeFileName(sf.fileName));
+  }
+
+  /** 宣言がプロジェクトのソースの外（外部の依存・.d.ts の型など）にあるか。 */
+  isOutsideDeclaration(decl: ts.Node): boolean {
+    return this.slotKey(decl) === undefined;
+  }
+
+  /**
+   * 除外したファイルの変数・プロパティで、どの受け口にも流れ込みがないか（BR1.1、レビューの R-11 の案）。
+   * 流れ込みがあれば今までどおりたどり、ないときだけ外部の印を付けるために使う。
+   */
+  excludedWithoutFlows(decl: ts.Node, keys: readonly string[]): boolean {
+    return this.isExcludedDeclaration(decl) && keys.every((k) => (this.flowsBySlot.get(k)?.length ?? 0) === 0);
+  }
+
+  /**
+   * 呼び出し先の式の宣言がすべてソースの外か除外したファイルにあるか（BR1.2）。
+   * 呼び出し先の型が any か、宣言がなければ外部とはしない（不明）。
+   */
+  isExternalCallee(callee: ts.Expression): boolean {
+    const nameNode = ts.isIdentifier(callee) ? callee : ts.isPropertyAccessExpression(callee) ? callee.name : undefined;
+    if (!nameNode) return false;
+    if ((this.ctx.checker.getTypeAtLocation(callee).flags & ts.TypeFlags.Any) !== 0) return false;
+    let s = this.ctx.checker.getSymbolAtLocation(nameNode);
+    if (s && (s.flags & ts.SymbolFlags.Alias) !== 0) s = this.ctx.checker.getAliasedSymbol(s);
+    const decls = s?.declarations ?? [];
+    return decls.length > 0 && decls.every((d) => !this.isSourceDeclaration(d));
+  }
+
   /** 宣言のノードの鍵。プロジェクトのソースの外（外部の依存・.d.ts の型など）なら undefined。 */
   slotKey(decl: ts.Node): string | undefined {
     const sf = decl.getSourceFile();
@@ -182,10 +226,11 @@ export class FlowIndex {
    * 上限に当たらなかった受け口の結果は使い回す（BR1.9）。
    */
   traceSlots(keys: readonly string[]): FlowResult {
-    const out: FlowResult = { candidates: new Set(), unknown: false, limit: false };
+    const out: FlowResult = { candidates: new Set(), external: false, unknown: false, limit: false };
     for (const k of keys) {
       const r = this.traceOne(k);
       for (const c of r.candidates) out.candidates.add(c);
+      out.external ||= r.external;
       out.unknown ||= r.unknown;
       out.limit ||= r.limit;
     }
@@ -195,7 +240,8 @@ export class FlowIndex {
   private traceOne(start: string): FlowResult {
     const cached = this.traceCache.get(start);
     if (cached) return cached;
-    const result: FlowResult = { candidates: new Set(), unknown: false, limit: false };
+    // 使い回す中身には external も含める（BR1.5）。
+    const result: FlowResult = { candidates: new Set(), external: false, unknown: false, limit: false };
     // 受け口ごとに、見た段数の組（経由・戻り値）の一覧。どの組にも負ける組では見直さない。
     const seen = new Map<string, [number, number][]>();
     const queue: [string, number, number][] = [];
@@ -270,8 +316,11 @@ export class FlowIndex {
       }
       const fn = this.sourceFunctionOf(callee);
       const key = fn ? this.slotKey(fn) : undefined;
-      if (key === undefined) res.unknown = true;
-      else if (ret + 1 > FLOW_MAX_RETURN) res.limit = true;
+      if (key === undefined) {
+        // 呼び出し先の宣言がすべてソースの外か除外したファイルなら、戻り値は外部（BR1.2）。それ以外は不明。
+        if (this.isExternalCallee(callee)) res.external = true;
+        else res.unknown = true;
+      } else if (ret + 1 > FLOW_MAX_RETURN) res.limit = true;
       else enqueue(key, via, ret + 1);
     } else if (ts.isConditionalExpression(e)) {
       this.evaluateExpression(e.whenTrue, via, ret, res, enqueue);
@@ -285,7 +334,7 @@ export class FlowIndex {
       this.evaluateExpression(e.left, via, ret, res, enqueue);
       this.evaluateExpression(e.right, via, ret, res, enqueue);
     } else {
-      // リテラル・外部の値・そのほかの式は出どころ不明。
+      // リテラル・そのほかの式は出どころ不明（外部の値は識別子・プロパティのアクセスとして上で分ける）。
       res.unknown = true;
     }
   }
@@ -301,28 +350,41 @@ export class FlowIndex {
     this.evaluateDeclarations(decls, via, ret, res, enqueue);
   }
 
+  /**
+   * 宣言から出どころの種類を決める（BR1.1）。ソースの宣言は今までどおりたどり、本体のある実装は候補にする。
+   * 除外したファイルの本体のある実装も今までどおり候補にする（単位にならないので外部の候補として数える）。
+   * ソースの外の宣言と、除外したファイルの本体のない宣言は、今までの「不明」に代えて外部の印を付ける。
+   * 除外したファイルの変数・プロパティは、流れ込みがあれば今までどおりたどり、ないときだけ外部の印を付ける（R-11）。
+   */
   private evaluateDeclarations(decls: readonly ts.Node[], via: number, ret: number, res: FlowResult, enqueue: Enqueue): void {
     const hasBody = decls.some((d) => isFunctionLikeWithBody(d));
     for (const d of decls) {
       const inProject = this.projectRelativePath(d.getSourceFile()) !== undefined && !d.getSourceFile().isDeclarationFile;
+      // ソースの宣言で出どころが決まらないときは不明、ソースの外か除外したファイルの宣言なら外部。
+      const notTraceable = (): void => {
+        if (this.isSourceDeclaration(d)) res.unknown = true;
+        else res.external = true;
+      };
       if (isFunctionLikeWithBody(d)) {
         if (inProject) res.candidates.add(d);
-        else res.unknown = true;
+        else res.external = true;
       } else if (ts.isFunctionDeclaration(d) || ts.isMethodDeclaration(d)) {
-        // 本体のないオーバーロードのシグネチャは、同じ記号の実装に任せる。abstract などは出どころ不明。
-        if (!hasBody) res.unknown = true;
+        // 本体のないオーバーロードのシグネチャは、同じ記号の実装に任せる。ソースの abstract などは出どころ不明。
+        if (!hasBody) notTraceable();
       } else if (ts.isClassDeclaration(d)) {
         if (inProject) res.candidates.add(d);
-        else res.unknown = true;
+        else res.external = true;
       } else if (isSlotDeclaration(d)) {
         const { keys, external } = this.slotKeysOf(d);
-        if (external) res.unknown = true;
+        // 受け口にソースの外の宣言（外部の依存の型のメンバーなど）が含まれれば外部の印。
+        if (external) res.external = true;
+        if (this.excludedWithoutFlows(d, keys)) res.external = true;
         for (const k of keys) {
           if (via + 1 > FLOW_MAX_VIA) res.limit = true;
           else enqueue(k, via + 1, ret);
         }
       } else {
-        res.unknown = true;
+        notTraceable();
       }
     }
   }

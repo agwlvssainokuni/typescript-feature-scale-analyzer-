@@ -20,7 +20,7 @@
 
 ### 外部の出どころ（BR1）
 
-- [ ] **Step 2**：`src/graph/flowIndex.ts` の `FlowResult` に `external` を足す。値の分類を次のように直す。（BR1.1・BR1.2・BR1.5、FR1.1・FR1.2）
+- [x] **Step 2**：`src/graph/flowIndex.ts` の `FlowResult` に `external` を足す。値の分類を次のように直す。（BR1.1・BR1.2・BR1.5、FR1.1・FR1.2）
   - **宣言の分類（BR1.1）**：
     - 宣言がない → 不明。
     - 1 つでもソースにある → ソースの宣言をたどり、外の宣言には外部の印。
