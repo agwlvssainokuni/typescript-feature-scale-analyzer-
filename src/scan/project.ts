@@ -3,6 +3,8 @@ import path from "node:path";
 import ts from "typescript";
 import { InputError } from "../core/errors.ts";
 import type { InputIssue } from "../core/errors.ts";
+import { applyExcludes } from "./exclude.ts";
+import type { ExcludeMatch, ExcludePattern } from "./exclude.ts";
 
 export interface SourceFileEntry {
   /** 対象ルートからの相対パス（`/` 区切り）。 */
@@ -17,8 +19,12 @@ export interface ScannedProject {
   files: SourceFileEntry[];
   /** プログラムを組み立てるための、tsconfig.json のコンパイラの設定。 */
   compilerOptions: ts.CompilerOptions;
-  /** プログラムの根になるファイル（tsconfig.json が含むすべて。型の宣言のファイルも含む）。 */
+  /** プログラムの根になるファイル（tsconfig.json が含むすべて。型の宣言のファイルも含む。除外したファイルも残す）。 */
   programFiles: string[];
+  /** --exclude に当たって files から外したファイル（相対パスの辞書順）。型の解決にだけ使う（BR2.3）。 */
+  excludedFiles: SourceFileEntry[];
+  /** パターンごとの当たったファイルの数（書いた順。BR2.4・BR2.6）。 */
+  excludeMatches: ExcludeMatch[];
 }
 
 const TEST_FILE_SUFFIXES = [".test.ts", ".test.tsx", ".spec.ts", ".spec.tsx"];
@@ -42,8 +48,9 @@ export function compareStrings(a: string, b: string): number {
 /**
  * 対象ルート直下の tsconfig.json を読み、対象ルートの配下の `.ts`・`.tsx` を列挙する。
  * 言語サービスのプラグインは読み込まない（設定の値として読むだけ）。
+ * excludes に当たったファイルは files から外して excludedFiles に置く。プログラムの根（programFiles）には残す（BR2.3）。
  */
-export function scanProject(projectRoot: string): ScannedProject {
+export function scanProject(projectRoot: string, excludes: readonly ExcludePattern[] = []): ScannedProject {
   let rootDir: string;
   try {
     rootDir = fs.realpathSync(path.resolve(projectRoot));
@@ -95,10 +102,18 @@ export function scanProject(projectRoot: string): ScannedProject {
   }
   files.sort((a, b) => compareStrings(a.relativePath, b.relativePath));
 
+  // 除外を当てる（BR2.2）。当たったファイルは計測の対象から外すが、型の解決のためプログラムの根には残す（BR2.3）。
+  const { excluded, matches } = applyExcludes(
+    files.map((f) => f.relativePath),
+    excludes,
+  );
+  const excludedFiles = files.filter((f) => excluded.has(f.relativePath));
+  const keptFiles = files.filter((f) => !excluded.has(f.relativePath));
+
   // 出力（emit）はしないので、出力に関わる設定はプログラムを組み立てる前に消しておく。
   const compilerOptions: ts.CompilerOptions = { ...parsed.options, noEmit: true };
   delete compilerOptions.plugins;
-  return { rootDir, files, compilerOptions, programFiles: [...parsed.fileNames] };
+  return { rootDir, files: keptFiles, compilerOptions, programFiles: [...parsed.fileNames], excludedFiles, excludeMatches: matches };
 }
 
 function diagnosticToIssue(d: ts.Diagnostic): InputIssue {

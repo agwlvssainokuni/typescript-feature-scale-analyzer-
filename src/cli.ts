@@ -7,6 +7,8 @@ import type { InputIssue } from "./core/errors.ts";
 import { sanitize } from "./core/display.ts";
 import { loadEntrypoints } from "./input/entrypoints.ts";
 import { scanProject } from "./scan/project.ts";
+import { parseExcludePatterns, unmatchedWarning } from "./scan/exclude.ts";
+import type { ExcludePattern } from "./scan/exclude.ts";
 import { readSource } from "./measure/lines.ts";
 import { measureFile } from "./measure/units.ts";
 import { buildCallGraph, createAnalysisContext } from "./graph/callGraph.ts";
@@ -46,10 +48,14 @@ export function defaultEnvironment(): CliEnvironment {
 }
 
 const USAGE = [
-  "使い方：fsa analyze --project-root <対象ルート> --entrypoints <エントリポイント定義> [--output-dir <出力先>]",
+  "使い方：fsa analyze --project-root <対象ルート> --entrypoints <エントリポイント定義> [--output-dir <出力先>] [--exclude <glob>]...",
   "  --project-root  解析するプロジェクトのディレクトリ（直下に tsconfig.json があること）",
   "  --entrypoints   エントリポイント定義の YAML",
   "  --output-dir    出力先（既定は ./fsa-out）",
+  "  --exclude       計測・到達・按分・合計から外すファイルの glob（何度でも書けます）。対象ルートからの相対パス（/ 区切り）の全体に当て、",
+  "                  大文字と小文字を区別します。**：0 個以上のディレクトリ、*：/ を含まない 0 文字以上、?：/ 以外の 1 文字",
+  "                  （例：--exclude 'e2e/**' --exclude 'src/**/testing/**' --exclude vite.config.ts）。",
+  "                  外したファイルも型の解決には使います。どのファイルにも当たらないパターンは警告にして続けます。",
   "",
 ].join("\n");
 
@@ -59,11 +65,15 @@ interface AnalyzeArgs {
   projectRoot: string;
   entrypoints: string;
   outputDir: string;
+  /** --exclude のパターン（書いた順、確かめ済み）。 */
+  excludes: ExcludePattern[];
 }
 
 type ParsedArgs = { kind: "help" } | { kind: "analyze"; args: AnalyzeArgs };
 
-const OPTIONS = ["--project-root", "--entrypoints", "--output-dir"] as const;
+const OPTIONS = ["--project-root", "--entrypoints", "--output-dir", "--exclude"] as const;
+/** くり返して書ける引数。 */
+const REPEATABLE: ReadonlySet<OptionName> = new Set(["--exclude"]);
 type OptionName = (typeof OPTIONS)[number];
 
 function parseArgs(argv: readonly string[]): ParsedArgs {
@@ -77,6 +87,7 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
   if (sub === "--help" || sub === "-h") return { kind: "help" };
   if (sub !== "analyze") fail(`知らないサブコマンドです：${sub}。使えるサブコマンドは analyze です。`);
   const values = new Map<OptionName, string>();
+  const excludeTexts: string[] = [];
   for (let i = 0; i < rest.length; i++) {
     const arg = rest[i]!;
     if (arg === "--help" || arg === "-h") return { kind: "help" };
@@ -89,19 +100,28 @@ function parseArgs(argv: readonly string[]): ParsedArgs {
       value = rest[i + 1];
       i += 1;
     }
-    if (value === undefined || value === "" || (eq < 0 && value.startsWith("--"))) fail(`引数に値がありません：${name}`, name);
+    // --exclude= の空の値は、値の欠けでなくパターンの誤り（空のパターン）として確かめる（BR2.1）。
+    const emptyExcludeAllowed = name === "--exclude" && eq >= 0;
+    if (value === undefined || (value === "" && !emptyExcludeAllowed) || (eq < 0 && value.startsWith("--"))) fail(`引数に値がありません：${name}`, name);
+    if (REPEATABLE.has(name)) {
+      excludeTexts.push(value!);
+      continue;
+    }
     if (values.has(name)) fail(`同じ引数がくり返されています：${name}`, name);
     values.set(name, value!);
   }
   for (const required of ["--project-root", "--entrypoints"] as const) {
     if (!values.has(required)) fail(`必須の引数がありません：${required}`, required);
   }
+  // glob の書き方を確かめる（誤りはすべて集めて終了コード 1。BR2.1）。
+  const excludes = parseExcludePatterns(excludeTexts);
   return {
     kind: "analyze",
     args: {
       projectRoot: values.get("--project-root")!,
       entrypoints: values.get("--entrypoints")!,
       outputDir: values.get("--output-dir") ?? "./fsa-out",
+      excludes,
     },
   };
 }
@@ -115,11 +135,15 @@ export function main(argv: readonly string[], env: CliEnvironment = defaultEnvir
       env.stdout(USAGE);
       return EXIT_OK;
     }
-    const { projectRoot, entrypoints, outputDir } = parsed.args;
+    const { projectRoot, entrypoints, outputDir, excludes } = parsed.args;
 
     // 入力の確かめ：引数 → エントリポイント定義 → 対象ルート。すべて通るまで出力先には何も作らない。
     const definition = loadEntrypoints(path.resolve(env.cwd, entrypoints), entrypoints);
-    const scanned = scanProject(path.resolve(env.cwd, projectRoot));
+    const scanned = scanProject(path.resolve(env.cwd, projectRoot), excludes);
+    // どのファイルにも当たらないパターンは、綴りの誤りの疑いとして警告し、続ける（BR2.4）。
+    for (const m of scanned.excludeMatches) {
+      if (m.matchedFileCount === 0) env.stderr(`警告：${unmatchedWarning(m.pattern)}。\n`);
+    }
 
     // ① 規模計測
     const measurements = scanned.files.map((f) => {
@@ -135,7 +159,9 @@ export function main(argv: readonly string[], env: CliEnvironment = defaultEnvir
     const runDir = createRunDirectory(path.resolve(env.cwd, outputDir), { now: env.now, randomBytes: env.randomBytes });
     runDirPath = runDir.path;
     const unitCount = measurements.reduce((n, m) => n + m.units.length, 0);
-    env.stdout(`①規模計測が終わりました（ファイル ${measurements.length} 件、単位 ${unitCount} 件）\n`);
+    // 除外を指定したときだけ、外したファイルの数を書き添える（指定のないときは前の版と同じ出力にする）。
+    const excludedNote = excludes.length > 0 ? `、除外 ${scanned.excludedFiles.length} 件` : "";
+    env.stdout(`①規模計測が終わりました（ファイル ${measurements.length} 件、単位 ${unitCount} 件${excludedNote}）\n`);
 
     // ② 到達解析
     const ctx = createAnalysisContext(scanned, measurements);

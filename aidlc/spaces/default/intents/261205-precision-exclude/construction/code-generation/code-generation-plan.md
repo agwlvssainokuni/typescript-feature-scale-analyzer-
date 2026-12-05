@@ -19,7 +19,7 @@
   - `parseExcludePatterns(texts)`：誤りのときは入力の誤りを投げ、直し方を示す。
   - `compileGlob(pattern)`：`**` は 0 個以上の段、`*` は `/` を含まない並び、`?` は `/` 以外の 1 文字とし、パスの全体に当て、大文字と小文字を区別する。
   - `applyExcludes(relativePaths, patterns)`：除外の集合と、パターンごとの当たった数を返す。
-- [ ] **Step 3**：`src/cli.ts` に `--exclude <glob>`（何度でも書ける）を足し、使い方の文も直す。`src/scan/project.ts` の走査の結果に除外を当て、ファイルの一覧と計測の一覧から外す。プログラムの根には残す。当たらないパターンは、標準エラーに警告を出す。（BR2.3・BR2.4、FR2.1・FR2.3、NFR5）
+- [x] **Step 3**：`src/cli.ts` に `--exclude <glob>`（何度でも書ける）を足し、使い方の文も直す。`src/scan/project.ts` の走査の結果に除外を当て、ファイルの一覧と計測の一覧から外す。プログラムの根には残す。当たらないパターンは、標準エラーに警告を出す。（BR2.3・BR2.4、FR2.1・FR2.3、NFR5）
 - [ ] **Step 4**：`src/reach/reach.ts` で、起点（`units` のシグネチャ、ルートの `element` の単位）が除外したファイルにあれば、入力の誤り（終了コード 1）にする。誤りの文には直し方を添える。（BR2.5、FR2.3）
 - [ ] **Step 5**：`src/output/reportMarkdown.ts` の算出方法の節に、使った除外のパターンと当たった数を書く。当たらないパターンの警告も書く。（BR2.6・BR2.4、FR2.4）
 - [ ] **Step 6**：除外のテスト `test/exclude.test.ts` を書いて動かす（8 件）。
