@@ -207,6 +207,7 @@ export function main(argv: readonly string[], env: CliEnvironment = defaultEnvir
       unparsedFiles,
       warnings: reach.warnings,
       externalCallCount: graph.externalCallCount,
+      excludes: scanned.excludeMatches,
     });
     // reconciliation.json は結果の最後に書く（あれば結果が最後まで書けている）。
     writeReconciliation(runDir.path, runDir.runId, rec);

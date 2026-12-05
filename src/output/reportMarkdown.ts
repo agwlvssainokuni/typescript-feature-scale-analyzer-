@@ -7,6 +7,8 @@ import type { UnresolvedCall } from "../graph/callGraph.ts";
 import { describeWarning } from "../reach/reach.ts";
 import type { EntryPointWarning } from "../reach/reach.ts";
 import { formatStartedAt, writeNewFile } from "./runDirectory.ts";
+import { unmatchedWarning } from "../scan/exclude.ts";
+import type { ExcludeMatch } from "../scan/exclude.ts";
 
 export const TOOL_VERSION = "0.1.0";
 export const MAX_UNRESOLVED_PER_REASON = 50;
@@ -23,6 +25,8 @@ export interface ReportModel {
   unparsedFiles: readonly { relativePath: string; reason: string }[];
   warnings: readonly EntryPointWarning[];
   externalCallCount: number;
+  /** --exclude のパターンと当たったファイルの数（書いた順）。指定がなければ空（BR2.6）。 */
+  excludes?: readonly ExcludeMatch[];
 }
 
 const BUCKET_LABEL: Record<Bucket, string> = {
@@ -36,6 +40,13 @@ const LINE_ROWS = [
   ["comment", "comment"],
   ["blank", "blank"],
 ] as const;
+
+/** Markdown のコードの範囲。中のバッククォートより長い並びで囲む（中では \ のエスケープが効かないため）。 */
+function codeSpan(text: string): string {
+  const longest = Math.max(0, ...(text.match(/`+/g) ?? []).map((s) => s.length));
+  const fence = "`".repeat(longest + 1);
+  return longest === 0 ? `${fence}${text}${fence}` : `${fence} ${text} ${fence}`;
+}
 
 function row(cells: readonly (string | number)[]): string {
   return `| ${cells.join(" | ")} |`;
@@ -193,9 +204,19 @@ export function renderReport(m: ReportModel): string {
     "- 呼び出しのグラフ：TypeScript のコンパイラ API の型チェッカーで呼び出し先を決めます（呼び出し・new・JSX の要素・呼び出しの引数と JSX の属性の値にある単位の参照）。ルートの定義の element の JSX は呼び出し箇所に数えず、起点の決定にだけ使います。",
     `- 按分の方式：${ALLOCATION_MODE}。単位の行は到達した機能の数で等分し、単位の外の行はそのファイルの単位の行が各行き先に入った比率で、行の種類ごとに分けます。値は正確な分数で計算し、表示のときだけ小数第 2 位で四捨五入（HALF_UP）します。`,
     `- 外部の呼び出し（対象のファイルの外の宣言・単位でないもの）：${m.externalCallCount} 件（到達にも未解決にも使いません）`,
-    `- ツールの版：${sanitize(TOOL_VERSION)}`,
-    "",
   );
+  // 除外のパターン（BR2.6）。書いた順に、当たったファイルの数と、当たらないパターンの警告（BR2.4）を並べる。
+  const excludes = m.excludes ?? [];
+  if (excludes.length === 0) {
+    push("- 除外のパターン（--exclude）：なし");
+  } else {
+    push("- 除外のパターン（--exclude、書いた順）：当たったファイルは計測・到達・按分・全体総量のどれにも入れず、型の解決にだけ使いました。");
+    for (const e of excludes) {
+      const warn = e.matchedFileCount === 0 ? `（警告：${unmatchedWarning(e.pattern)}）` : "";
+      push(`  - ${codeSpan(sanitize(e.pattern))}：${e.matchedFileCount} 件${warn}`);
+    }
+  }
+  push(`- ツールの版：${sanitize(TOOL_VERSION)}`, "");
 
   return out.join("\n");
 }
