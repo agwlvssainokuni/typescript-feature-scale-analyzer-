@@ -79,7 +79,7 @@
 
 ### 記録
 
-- [ ] **Step 14**：`README` または使い方の文に `--exclude` を書き、`code-summary.md` と `traceability.json` を作る。（FR2.1、FR2.4）
+- [x] **Step 14**：`README` または使い方の文に `--exclude` を書き、`code-summary.md` と `traceability.json` を作る。（FR2.1、FR2.4）
 
 mastersmith2 での実行と結果の記録（`samples/mastersmith2/` に書く）は、次の Build and Test でする。
 

@@ -1,0 +1,35 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1",
+    "FR1.2",
+    "FR1.3",
+    "FR1.4",
+    "FR1.5",
+    "FR1.6",
+    "FR2.1",
+    "FR2.2",
+    "FR2.3",
+    "FR2.4",
+    "FR3.1",
+    "FR3.2",
+    "FR3.3",
+    "FR3.4"
+  ],
+  "coverage": [
+    { "id": "FR1.1", "status": "OK", "target": "src/graph/callGraph.ts (Resolver.targetKindOf, Resolver.expand); test/flow.test.ts" },
+    { "id": "FR1.2", "status": "OK", "target": "src/graph/flowIndex.ts (FlowIndex.build, traceSlots, implementationsOf); test/flow.test.ts" },
+    { "id": "FR1.3", "status": "OK", "target": "src/graph/callGraph.ts (Resolver.unitOfCandidate); test/flow.test.ts" },
+    { "id": "FR1.4", "status": "OK", "target": "src/graph/callGraph.ts (Resolver.expand, UNRESOLVED_REASONS), src/graph/flowIndex.ts (FLOW_MAX_*), src/output/reportMarkdown.ts; test/flow.test.ts, test/e2e.test.ts" },
+    { "id": "FR1.5", "status": "OK", "target": "src/graph/callGraph.ts (Resolution EXPANDED, buildCallGraph); test/flow.test.ts" },
+    { "id": "FR1.6", "status": "OK", "target": "src/graph/flowIndex.ts (evaluateExpression の出どころ不明), src/graph/callGraph.ts; test/flow.test.ts, test/graph.test.ts" },
+    { "id": "FR2.1", "status": "OK", "target": "src/scan/exclude.ts (compileGlob, applyExcludes), src/cli.ts (--exclude と使い方の文); test/exclude.test.ts, test/e2e.test.ts" },
+    { "id": "FR2.2", "status": "OK", "target": "src/scan/exclude.ts (parseExcludePatterns, unmatchedWarning), src/cli.ts; test/exclude.test.ts, test/e2e.test.ts" },
+    { "id": "FR2.3", "status": "OK", "target": "src/scan/project.ts (scanProject の excludedFiles), src/graph/callGraph.ts (excludedRelativeByFileName), src/graph/routes.ts, src/reach/reach.ts; test/exclude.test.ts, test/flow.test.ts, test/e2e.test.ts" },
+    { "id": "FR2.4", "status": "OK", "target": "src/output/reportMarkdown.ts (算出方法の除外のパターン); test/e2e.test.ts" },
+    { "id": "FR3.1", "status": "OK", "target": "samples/mastersmith2/compare.ts (runVersion, countValueHolderCalls)" },
+    { "id": "FR3.2", "status": "OK", "target": "samples/mastersmith2/compare.ts (COMPARISON_EXCLUDES)" },
+    { "id": "FR3.3", "status": "OK", "target": "samples/mastersmith2/compare.ts (render、手元の絶対パスを書かない)。結果の記録は Build and Test" },
+    { "id": "FR3.4", "status": "OK", "target": "samples/mastersmith2/compare.ts (退行の辺と効き目の合否)" }
+  ]
+}
