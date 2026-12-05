@@ -19,4 +19,9 @@
 - React（`react` から取り込んだ `memo`・`forwardRef` を単位として認識、JSX の要素を呼び出しとして数える）
 - React Router（`createBrowserRouter`・`createHashRouter`・`createMemoryRouter`、`<Routes>`・`<Route>`）。取り込み元のモジュール名は確かめず、関数名・タグ名で見分ける。
 
+## この意図にかかわる技術の制約
+
+- glob の照合のライブラリは依存にない。Node 24 の `path.matchesGlob`・`fs.globSync` を使うには、手書きの型 `src/types/node-shim.d.ts` に宣言を足す必要がある（今の `node:path` の宣言にはない）。
+- 呼び出しの解決は `ts.Program` と型チェッカーだけで行い、言語サービス（`ts.createLanguageService`、`getImplementationAtPosition` など）は使っていない。
+
 依存の詳細は [dependencies.md](dependencies.md) にあります。

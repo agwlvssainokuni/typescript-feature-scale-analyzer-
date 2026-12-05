@@ -25,6 +25,8 @@
 | `output` | `core`・`allocation`・`graph`・`reach`（型と定数） |
 | `core` | なし |
 
+`samples/mastersmith2/count-lines.ts` は `scan`（`scanProject`）・`measure`（`lines.ts`）・`core` に依存します（パッケージの部品ではない補助のスクリプト）。
+
 循環の依存はありません。`compareStrings` が `scan` にあるため、`measure`・`graph`・`reach`・`allocation` が `scan` に依存しています（本来は `core` に置ける関数です）。図は [architecture.md](architecture.md) にあります。
 
 ## 解析の対象のアプリへの依存

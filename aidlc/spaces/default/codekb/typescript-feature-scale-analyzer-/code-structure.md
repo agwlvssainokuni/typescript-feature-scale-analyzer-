@@ -19,9 +19,10 @@
 │   ├── allocation/       # EQUAL_REACH の按分と総量の整合
 │   ├── output/           # 実行のディレクトリ・report.md・reconciliation.json
 │   └── types/            # node-shim.d.ts（Node の型の手書き）
-└── test/
-    ├── *.test.ts         # 段ごとのテストと e2e
-    └── fixtures/react-app/  # 小さな React＋React Router のアプリ
+├── test/
+│   ├── *.test.ts         # 段ごとのテストと e2e
+│   └── fixtures/react-app/  # 小さな React＋React Router のアプリ
+└── samples/mastersmith2/ # 実アプリでの確かめの定義（entrypoints.yaml）・行数の補助（count-lines.ts）・結果（results.md）
 ```
 
 ## ファイルの分類
@@ -33,7 +34,8 @@
 | Repository/DAO（ファイルの読み書き） | `src/scan/project.ts`、`src/input/entrypoints.ts`、`src/output/runDirectory.ts`、`src/output/reportMarkdown.ts`、`src/output/reconciliation.ts` |
 | Utility/Helper | `src/core/fraction.ts`、`src/core/display.ts`、`src/core/errors.ts`、`src/measure/lines.ts` |
 | Configuration | `package.json`、`tsconfig.json`、`src/types/node-shim.d.ts` |
-| Test | `test/*.test.ts`（8 ファイル）、`test/fixtures/react-app/`（フィクスチャ） |
+| Test | `test/*.test.ts`（8 ファイル・42 件）、`test/fixtures/react-app/`（フィクスチャ） |
+| 補助・記録 | `samples/mastersmith2/`（`count-lines.ts` は `scanProject` と `lines.ts` を呼ぶ補助のスクリプト。`tsconfig.json` の `include` の外なので型の確かめの対象でない） |
 
 Model/Entity は専用のファイルを持たず、各モジュールが自分の結果の型（`FileMeasurement`・`CallGraph`・`ReachResult`・`AllocationResult` など）を `interface` で公開します。一覧は [component-inventory.md](component-inventory.md) にあります。
 
@@ -48,4 +50,4 @@ Model/Entity は専用のファイルを持たず、各モジュールが自分�
 
 ## 規模
 
-`src/` は 16 ファイル・2,672 行（最大は `graph/callGraph.ts` の 378 行）、`test/` は 8 ファイル・1,038 行（フィクスチャを除く）。
+`src/` は 16 ファイル・2,752 行（最大は `graph/callGraph.ts` の 378 行、次が `measure/units.ts` の 339 行と `input/entrypoints.ts` の 311 行）、`test/` は 8 ファイル・1,171 行（フィクスチャを除く）。前回の走査から `units` の対応で `cli.ts`・`input/entrypoints.ts`・`reach/reach.ts`・`output/reportMarkdown.ts` が増えた。

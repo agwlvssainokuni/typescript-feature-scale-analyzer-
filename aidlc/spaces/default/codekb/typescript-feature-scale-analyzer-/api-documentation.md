@@ -10,7 +10,7 @@ fsa --help | fsa analyze --help
 ```
 
 - 動かし方：`npm run fsa -- analyze ...`、または `node src/cli.ts analyze ...`（`package.json` の `bin.fsa` も `src/cli.ts`）。Node.js 24 以上。
-- 引数：`--name value` と `--name=value` のどちらも可。知らない引数・値の欠け・くり返しは入力の誤り。
+- 引数：`--name value` と `--name=value` のどちらも可。知らない引数・値の欠け・くり返しは入力の誤り。引数の名前は `src/cli.ts:66` の `OPTIONS` に固定で、計測の対象を除く引数（`--exclude` など）はまだない。
   - `--project-root`（必須）：直下に `tsconfig.json` のあるディレクトリ。
   - `--entrypoints`（必須）：エントリポイント定義の YAML。
   - `--output-dir`（任意、既定 `./fsa-out`、作業ディレクトリからの相対）。
@@ -30,11 +30,14 @@ schemaVersion: "1.0"          # 任意。1.x の文字列
 features:                     # 必須。1 件以上
   - featureId: ORDERS         # 必須。[A-Za-z0-9_-]{1,64}、一意
     description: 受注一覧      # 任意。文字列
-    routes:                   # 必須。1 件以上
+    routes:                   # routes と units の少なくとも一方。1 件以上
       - path: /orders         # 必須。空でない文字列
+    units:                    # 任意。起点の関数のシグネチャ。1 件以上
+      - src/pages/OrdersPage.tsx#OrdersPage   # <対象ルートからの相対パス>#<名前>、空白なし、機能の中で一意
 ```
 
-- 知らないキーは誤り。アンカー・別名・タグ・`%TAG`・2 つめ以降の文書は字句の段階で誤り。誤りは止めずに集め、行の順に示す。
+- `units` のシグネチャは `--project-root` からの相対パス（`/` 区切り）で、定義のファイルの置き場所に左右されない。計測した単位のシグネチャに完全一致しなければ警告 `UNIT_NOT_FOUND`（誤りにしない）。
+- 知らないキーは誤り。対象のファイルを指定・除外するキーはない。アンカー・別名・タグ・`%TAG`・2 つめ以降の文書は字句の段階で誤り。誤りは止めずに集め、行の順に示す。
 - `path` は正規化（先頭の `/` を 1 つに、末尾の `/` を除く）したうえで、コードから読んだルートのパスと**完全一致**で照らす。`:id` などのパラメータも文字どおりに比べる。
 
 ## 出力：`<出力先>/<実行ID>/`
@@ -60,5 +63,5 @@ features:                     # 必須。1 件以上
 
 （値は形を示す例です。分数は `分子/分母`、整数なら分子だけの文字列です。）
 
-- 未解決の呼び出しの理由：`RECEIVER_UNKNOWN`・`AMBIGUOUS`・`NO_IMPLEMENTATION`・`DYNAMIC`・`RESOLVER_ERROR`。
-- 起点の警告の理由：`NO_ROUTE`・`ELEMENT_NOT_UNIT`。
+- 未解決の呼び出しの理由：`RECEIVER_UNKNOWN`・`AMBIGUOUS`・`NO_IMPLEMENTATION`・`DYNAMIC`・`RESOLVER_ERROR`（`report.md` には理由ごとに最大 50 件）。決め方は [architecture.md](architecture.md) の「呼び出し先の決定」。外部とした呼び出しは件数（`externalCallCount`）だけで、一覧には出ない。
+- 起点の警告の理由：`NO_ROUTE`・`ELEMENT_NOT_UNIT`・`UNIT_NOT_FOUND`（`units` の警告があるときだけ、`report.md` の列の名前が変わる）。
