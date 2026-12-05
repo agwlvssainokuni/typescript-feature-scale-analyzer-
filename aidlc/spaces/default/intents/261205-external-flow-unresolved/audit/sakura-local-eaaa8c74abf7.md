@@ -2936,3 +2936,354 @@
 **Context**: construction > build-and-test > build-and-test-summary.md
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:20Z
+**Event**: SENSOR_FIRED
+**Fire id**: 4a57e264
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:20Z
+**Event**: SENSOR_PASSED
+**Fire id**: 4a57e264
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-instructions.md
+**Duration ms**: 80
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: dfa07500
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-and-test-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: dfa07500
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-and-test-summary.md
+**Duration ms**: 87
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: cb051257
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/test-results.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: cb051257
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/test-results.md
+**Duration ms**: 76
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: f5bdacfe
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/cross-unit-traceability.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: f5bdacfe
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/cross-unit-traceability.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 8b5ee39a
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/integration-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:21Z
+**Event**: SENSOR_PASSED
+**Fire id**: 8b5ee39a
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/integration-test-instructions.md
+**Duration ms**: 85
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:21Z
+**Event**: SENSOR_FIRED
+**Fire id**: 578bec28
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/performance-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 578bec28
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/performance-test-instructions.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: e8e71aa6
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/security-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: e8e71aa6
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/security-test-instructions.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: 5aafe9f8
+**Sensor ID**: upstream-coverage
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: 5aafe9f8
+**Sensor ID**: upstream-coverage
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-instructions.md
+**Duration ms**: 80
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: df61c160
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:22Z
+**Event**: SENSOR_PASSED
+**Fire id**: df61c160
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-instructions.md
+**Duration ms**: 91
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:22Z
+**Event**: SENSOR_FIRED
+**Fire id**: bedd4dfa
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-and-test-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:23Z
+**Event**: SENSOR_PASSED
+**Fire id**: bedd4dfa
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-and-test-summary.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1c5bcc98
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/test-results.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:23Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1c5bcc98
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/test-results.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: e02dba3e
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/cross-unit-traceability.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:23Z
+**Event**: SENSOR_PASSED
+**Fire id**: e02dba3e
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/cross-unit-traceability.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1dba7235
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/integration-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:23Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1dba7235
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/integration-test-instructions.md
+**Duration ms**: 130
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:23Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9cc32ce4
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/performance-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:24Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9cc32ce4
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/performance-test-instructions.md
+**Duration ms**: 105
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:24Z
+**Event**: SENSOR_FIRED
+**Fire id**: f0e53367
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/security-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:24Z
+**Event**: SENSOR_PASSED
+**Fire id**: f0e53367
+**Sensor ID**: required-sections
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/security-test-instructions.md
+**Duration ms**: 79
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:29:24Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1b6f0066
+**Sensor ID**: upstream-coverage
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:29:24Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1b6f0066
+**Sensor ID**: upstream-coverage
+**Stage slug**: build-and-test
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-instructions.md
+**Duration ms**: 79
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-05T15:29:24Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: build-and-test
+**Next Stage**: none
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-instructions.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-and-test-summary.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/test-results.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/cross-unit-traceability.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/integration-test-instructions.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/performance-test-instructions.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/security-test-instructions.md=passed; upstream-coverage@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/build-and-test/build-instructions.md=passed
+**Open Decisions**: 0
+**Question Id**: 238711d5
+**Question Type**: gate
+**Question Chat**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question Shows**: sha256:5e1b8c6e81353ceec6a385bc40d9fa5e144593dd151688511dfb36793b60ed0b
+
+---
