@@ -1,5 +1,11 @@
 # ビルドとテストのまとめ（Build and Test Summary）
 
+もとにした文書（コード生成の段階のもの）：
+
+- `construction/code-generation/code-generation-plan.md`：手順と要求の対応
+- `construction/code-generation/unit-test-instructions.md`：この作業のテストの命令。下の表で動かした
+- `construction/code-generation/code-summary.md`：作ったファイルと、計画からのずれ
+
 ## ビルドの状態
 
 - **型チェック**：`npx tsc --noEmit -p tsconfig.json` は誤りなし。ビルドの手順はない（Node 26 の型の取り除きで動かす）。
