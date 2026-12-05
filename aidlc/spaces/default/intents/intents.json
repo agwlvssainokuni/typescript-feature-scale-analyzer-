@@ -6,5 +6,13 @@
     "scope": "poc",
     "status": "complete",
     "request": "90cdddc9"
+  },
+  {
+    "uuid": "01a24623-976c-7360-ab27-dea519ddc0e1",
+    "slug": "real-app-trial",
+    "dirName": "261205-real-app-trial",
+    "scope": "poc",
+    "status": "in-flight",
+    "request": "d40646cc"
   }
 ]
