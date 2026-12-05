@@ -1449,3 +1449,288 @@
 **Review Record Digest**: sha256:44eebd88cfe687557d839f910f397466f7930148aceb6b62542574615cc36ea3
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:50:25Z
+**Event**: SENSOR_FIRED
+**Fire id**: 64b4d758
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:50:26Z
+**Event**: SENSOR_PASSED
+**Fire id**: 64b4d758
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md
+**Duration ms**: 80
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:50:26Z
+**Event**: SENSOR_FIRED
+**Fire id**: 008d80dd
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:50:26Z
+**Event**: SENSOR_PASSED
+**Fire id**: 008d80dd
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+**Duration ms**: 78
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:50:26Z
+**Event**: SENSOR_FIRED
+**Fire id**: f0aeff86
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-spec.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:50:26Z
+**Event**: SENSOR_PASSED
+**Fire id**: f0aeff86
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-spec.md
+**Duration ms**: 83
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:50:26Z
+**Event**: SENSOR_FIRED
+**Fire id**: c5cc06d0
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:50:26Z
+**Event**: SENSOR_PASSED
+**Fire id**: c5cc06d0
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json
+**Duration ms**: 116
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:50:26Z
+**Event**: SENSOR_FIRED
+**Fire id**: 53b1937f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/frontend-components.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:50:27Z
+**Event**: SENSOR_PASSED
+**Fire id**: 53b1937f
+**Sensor ID**: required-sections
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/frontend-components.md
+**Duration ms**: 80
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:50:27Z
+**Event**: SENSOR_FIRED
+**Fire id**: 7d9c63e1
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:50:27Z
+**Event**: SENSOR_PASSED
+**Fire id**: 7d9c63e1
+**Sensor ID**: upstream-coverage
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md
+**Duration ms**: 77
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T14:50:27Z
+**Event**: SENSOR_FIRED
+**Fire id**: eef8028a
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T14:50:27Z
+**Event**: SENSOR_PASSED
+**Fire id**: eef8028a
+**Sensor ID**: traceability
+**Stage slug**: functional-design
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json
+**Duration ms**: 79
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-05T14:50:27Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: functional-design
+**Next Stage**: code-generation
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-spec.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/frontend-components.md=passed; upstream-coverage@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/entities.md=passed; traceability@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/traceability.json=passed
+**Open Decisions**: 0
+**Question Id**: 17bf4e83
+**Question Type**: gate
+**Question Chat**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question Shows**: sha256:838729e4091507587a1c6c5a1b8cf1f2874e1b92961afa6ce8a84331534d7e47
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T14:51:22Z
+**Event**: HUMAN_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: person
+**Source**: picker
+**Picked**: ["Request Changes"]
+**Message Id**: 6d0ede28
+**Open Questions**: cf3efc93, 17bf4e83
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/functional-design-questions.md","entries":{"Q1":"ce3569c02915421a","Q2":"ff183a0488b3b6af","Q3":"8c6e3a0cabd8e7b5"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T14:51:23Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: 機能の設計です。レビューの判定は NOT-READY（Major 3 件、Minor 5 件）です。どう進めますか？\n\nApprove accepts the open review findings R-01 (「未解決と外部の和が前後で同じ」という約束が、規則どおりに実装すると 3 か所で崩れます。(1) 表の 1 行目は、外部の候補がある（`ec` が 1...), R-02 (BR1.3 は、`const [a, b] = useFoo()` の `useFoo` が `return [fn, setFn]`...), R-03 (「式は `report.md` と同じ文字列（120 字で切ったもの）」は、既存のコードと合っていません。今の `report.md` は...), R-04 (`compare.ts` は部品（`buildCallGraph` など）を同じプロセスの中で呼び、CLI は動かしません。そのため...), R-05 (配列の要素の「位置の列」を `FlowValue` や `traceOne` の待ち行列にどう持たせるかが書かれていません。今の `FlowValue`...), R-06 (列の取り方が一意ではありません。`record()` は位置を `at` から、式の文を JSX では `node.tagName` から取ります。また...), R-07 (BR1.7 の「違反は内部エラー」は、前の版を持たない実行中のツールでは検出できません。この約束を確かめるのは、実際には比べの 4 だけです。BR3.1...) and R-08 (`OriginKind` は説明用で、出力にも `FlowResult` にも持たせないと書かれていますが、図では `FlowResult` が...) as risk; you can also approve and ask for one to be fixed, or reject one as not applying, saying why.
+**Reply**: Request Changes
+**Options**: ["Request Changes","Approve"]
+
+---
+
+## Gate Rejected
+**Timestamp**: 2026-12-05T14:51:26Z
+**Event**: GATE_REJECTED
+**Stage**: functional-design
+**Feedback**: Request Changes
+**Message Id**: 6d0ede28
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Revising
+**Timestamp**: 2026-12-05T14:51:26Z
+**Event**: STAGE_REVISING
+**Stage**: functional-design
+**Revision count**: 1
+**Feedback**: Request Changes
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T14:51:33Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T14:51:39Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T14:51:43Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T14:51:48Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T14:51:51Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T14:51:54Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T14:51:57Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T14:51:59Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
+
+## Artifact Updated
+**Timestamp**: 2026-12-05T14:52:08Z
+**Event**: ARTIFACT_UPDATED
+**Tool**: Edit
+**File**: <project-dir>/aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/functional-design/rules.md
+**Context**: construction > functional-design > rules.md
+
+---
