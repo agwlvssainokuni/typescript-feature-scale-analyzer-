@@ -57,7 +57,7 @@
 - [x] **Step 7**：`src/output/unresolvedJson.ts` を新しく作る。（BR2.2・BR2.3、FR2.1・FR2.2・FR2.4）
   - **書き方**：項目の順は `reason`・`path`・`line`・`column`・`caller`・`expression`。式は `sanitize` の加工だけ。インデントは 2、末尾に改行。0 件なら `[]`。
   - **書く順**：`src/cli.ts` で、`reconciliation.json` より前に書く。書けなければ内部の誤り（終了コード 2）とし、`reconciliation.json` は書かない。
-- [ ] **Step 8**：全件のファイルと report のテスト 6 件を `test/output.test.ts` に新しく書き、`package.json` の `test` に足して動かす。テストの中身は次の 6 件。
+- [x] **Step 8**：全件のファイルと report のテスト 6 件を `test/output.test.ts` に新しく書き、`package.json` の `test` に足して動かす。テストの中身は次の 6 件。
   - 項目と順。
   - 並べ方（同じ行の 2 件を列で分ける）。
   - 0 件で `[]`。
