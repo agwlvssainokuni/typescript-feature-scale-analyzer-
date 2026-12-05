@@ -79,9 +79,11 @@ test("インターフェースの実装：オブジェクトのリテラルの�
   assert.deepEqual(calleesAt(withoutHandlers, "src/components/Button.tsx#Button", 5), []);
   assert.deepEqual(unresolvedAt(withoutHandlers, "src/components/Button.tsx", 5), []);
   assert.ok(withoutHandlers.externalCallCount > graph.externalCallCount);
-  // 出どころの一部が外部の値で、残りの候補がすべて除外したファイルにあれば、辺なしの PARTIAL_FLOW
+  // 出どころの一部が外部の値（ext.close）で、残りの候補がすべて除外したファイルにあれば、辺なし。
+  // 期待を直した（外部から来た値の数え直し、BR1.6）：前は外部の値を不明として PARTIAL_FLOW にしていたが、
+  // 今は外部の値を「たどれた」とみなすので未解決にせず、外部の呼び出しを 1＋1 件と数える（表の 4 行目）。
   assert.deepEqual(calleesAt(withoutHandlers, "src/components/Panel.tsx#Panel", 5), []);
-  assert.deepEqual(unresolvedAt(withoutHandlers, "src/components/Panel.tsx", 5), ["PARTIAL_FLOW"]);
+  assert.deepEqual(unresolvedAt(withoutHandlers, "src/components/Panel.tsx", 5), []);
 });
 
 test("abstract のメソッドは上書きする子へ、本体のある親のメソッドは親への今までの辺を残して上書きする子へ広げる（FR1.1・BR1.3）", () => {
@@ -102,9 +104,12 @@ test("useCallback で包んだ値は最初の引数の関数を見て、それ�
   assert.deepEqual(unresolvedAt(graph, "src/components/IconButton.tsx", 5), []);
 });
 
-test("出どころの一部が外部の値なら、見つかった候補への辺を作ったうえで PARTIAL_FLOW を記録する（FR1.4）", () => {
+test("出どころの一部が外部の値なら、見つかった候補への辺を作り、未解決にせず外部に数える（FR1.4、外部から来た値の BR1.6）", () => {
   assert.deepEqual(calleesAt(graph, "src/components/Panel.tsx#Panel", 5), ["src/handlers.ts#closePanel"]);
-  assert.deepEqual(unresolvedAt(graph, "src/components/Panel.tsx", 5), ["PARTIAL_FLOW"]);
+  // 期待を直した（外部から来た値の数え直し）：前は外部の値 ext.close を出どころ不明として PARTIAL_FLOW を記録していた。
+  // 今は外部の値を外部の出どころとして分けるので、候補と外部だけなら未解決にしない（表の 2 行目。外部の件数は test の後半で確かめる）。
+  // 不明が混ざって PARTIAL_FLOW のままになる場合は、Drawer.tsx の件で確かめる。
+  assert.deepEqual(unresolvedAt(graph, "src/components/Panel.tsx", 5), []);
 });
 
 test("流れ込みのない props の関数は NO_VALUE_FLOW で、辺を作らない（FR1.4・FR1.6）", () => {

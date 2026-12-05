@@ -149,6 +149,8 @@ test("同じフィクスチャの 2 回の実行で、実行 ID と時刻の行�
       strip(read(dirA, "result/reconciliation.json"), jsonPatterns),
       strip(read(dirB, "result/reconciliation.json"), jsonPatterns),
     );
+    // 未解決の全件のファイルは、実行 ID も時刻も含まないので、バイト列がそのまま一致する（外部から来た値の NFR1・FR2.1）。
+    assert.equal(read(dirA, "result/unresolved.json"), read(dirB, "result/unresolved.json"));
   } finally {
     cleanup(a);
     cleanup(b);
@@ -161,9 +163,14 @@ test("実行の後に対象ルートが変わらず、出力先の外にファ�
   try {
     assert.equal(r.code, 0);
     assert.deepEqual(snapshot(FIXTURE), before);
-    // 作業ディレクトリには出力先だけ、出力先には実行のディレクトリだけ、その中は 2 つのファイルだけ
+    // 作業ディレクトリには出力先だけ、出力先には実行のディレクトリだけ、その中は 3 つのファイルだけ。
+    // 期待を直した（未解決の全件のファイル、BR2.2）：前は report.md と reconciliation.json の 2 つだったが、
+    // 今は未解決の全件の result/unresolved.json も必ず書く（0 件でも []）。
     assert.deepEqual(fs.readdirSync(r.workDir), ["out"]);
-    assert.deepEqual([...snapshot(runDirOf(r)).keys()].sort(), ["report.md", path.join("result", "reconciliation.json")].sort());
+    assert.deepEqual(
+      [...snapshot(runDirOf(r)).keys()].sort(),
+      ["report.md", path.join("result", "reconciliation.json"), path.join("result", "unresolved.json")].sort(),
+    );
   } finally {
     cleanup(r);
   }
