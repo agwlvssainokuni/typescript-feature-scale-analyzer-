@@ -52,7 +52,7 @@
   - **今までの辺**：親のメソッドへの辺は、上限に当たっても残す。
   - **未解決の理由**：`UnresolvedReason` に `NO_VALUE_FLOW`・`PARTIAL_FLOW`・`FLOW_LIMIT` を足す。
   - **report の要確認の節**：新しい理由を並べ、`PARTIAL_FLOW` には「辺は作った」と書き添える（Q2）。
-- [ ] **Step 10**：値の流れと継承のテストを書いて動かす（10 件）。新しいフィクスチャは `test/fixtures/flow-app/` に置き、テストは `test/flow.test.ts` に書く。
+- [x] **Step 10**：値の流れと継承のテストを書いて動かす（10 件）。新しいフィクスチャは `test/fixtures/flow-app/` に置き、テストは `test/flow.test.ts` に書く。
   - props で渡したハンドラー、分割代入の props、引数の関数、変数の関数、インターフェースの実装（オブジェクトのリテラルと `implements`）、abstract のメソッドと子の上書き、`useCallback` で包んだ値。
   - 出どころの一部が不明なら `PARTIAL_FLOW`。
   - 流れ込みがなければ `NO_VALUE_FLOW`。
