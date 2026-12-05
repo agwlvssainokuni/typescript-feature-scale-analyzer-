@@ -2688,3 +2688,188 @@
 **Testing Contract**: sha256:f07680fc39b21fa9bd40e895ce92def548ebf81ccd6d3791ae7e0fafb590adba
 
 ---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:16:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: 047d2cd1
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/code-generation-plan.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:16:04Z
+**Event**: SENSOR_PASSED
+**Fire id**: 047d2cd1
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/code-generation-plan.md
+**Duration ms**: 84
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:16:04Z
+**Event**: SENSOR_FIRED
+**Fire id**: 9a1fd49f
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/unit-test-instructions.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:16:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: 9a1fd49f
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/unit-test-instructions.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:16:05Z
+**Event**: SENSOR_FIRED
+**Fire id**: 0447a14e
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/code-summary.md
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:16:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: 0447a14e
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/code-summary.md
+**Duration ms**: 75
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:16:05Z
+**Event**: SENSOR_FIRED
+**Fire id**: 491ff69f
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:16:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: 491ff69f
+**Sensor ID**: required-sections
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/traceability.json
+**Duration ms**: 74
+
+---
+
+## Sensor Fired
+**Timestamp**: 2026-12-05T15:16:05Z
+**Event**: SENSOR_FIRED
+**Fire id**: 1774b9aa
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/traceability.json
+
+---
+
+## Sensor Passed
+**Timestamp**: 2026-12-05T15:16:05Z
+**Event**: SENSOR_PASSED
+**Fire id**: 1774b9aa
+**Sensor ID**: traceability
+**Stage slug**: code-generation
+**Output path**: aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/traceability.json
+**Duration ms**: 79
+
+---
+
+## Stage Awaiting Approval
+**Timestamp**: 2026-12-05T15:16:06Z
+**Event**: STAGE_AWAITING_APPROVAL
+**Stage**: code-generation
+**Next Stage**: build-and-test
+**Brief Digest**: none
+**Sensor State**: required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/code-generation-plan.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/unit-test-instructions.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/code-summary.md=passed; required-sections@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/traceability.json=passed; traceability@aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/traceability.json=passed
+**Open Decisions**: 0
+**Source Work**: found in a source change since the stage started
+**Question Id**: 4d949f3e
+**Question Type**: gate
+**Question Chat**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question Shows**: sha256:f50ef2acc3d6ad6e0070d7dded1c3b8a29f2c1e45b6c26a99782e51b4677ed0a
+
+---
+
+## Human Turn
+**Timestamp**: 2026-12-05T15:26:45Z
+**Event**: HUMAN_TURN
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Origin**: person
+**Source**: picker
+**Picked**: ["Approve"]
+**Message Id**: 24b94046
+**Open Questions**: 4d949f3e
+**Questions Digest**: {"file":"aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/code-generation-questions.md","entries":{"Plan Approval":"9ee1c87323137507"}}
+
+---
+
+## Question Replied
+**Timestamp**: 2026-12-05T15:26:45Z
+**Event**: QUESTION_REPLIED
+**Session**: 59faf521-feb7-46cc-8ae2-38bd83f7a773
+**Question**: コード生成です。テストは 84 件すべて通り、レビューは READY（Major 1 件・Minor 2 件）です。どう進めますか？\n\nApprove accepts the open review findings R-01 (開発者が報告した「外部の印とソースの候補が別の受け口で混ざると和が 1...), R-02 (BR1.3 は「外部以外の配列の要素は不明」と書くが、実装（逸脱...) and R-03 (合否 2 は「呼び出し元->呼び出し先」の組の集合だけを比べ、呼び出し箇所の位置・種類（callSites...) as risk; you can also approve and ask for one to be fixed, or reject one as not applying, saying why.
+**Reply**: Approve
+**Options**: ["Approve","Request Changes"]
+
+---
+
+## Gate Approved
+**Timestamp**: 2026-12-05T15:26:50Z
+**Event**: GATE_APPROVED
+**Stage**: code-generation
+**User Input**: Approve
+**Person Reply**: Approve
+**Message Id**: 24b94046
+**Review Finding Dispositions**: {"version":1,"dispositions":[{"artifact":"aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/code-generation-plan.md","id":"R-01","fingerprint":"sha256:44e42ca998a03d9a3ecaecf61fd3846f2d3fbad346685f4465e6e102d52ee958","status":"Accepted risk","decided_at_severity":"Major","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/stage/c751a70586527783/1.json","digest":"sha256:1c7eb30ad25a6f39fb3bad5bb0761c31193889d7a8bada6cd6eebe5f837f8855"}},{"artifact":"aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/code-generation-plan.md","id":"R-02","fingerprint":"sha256:6eb2a91066319c1f1283d91e93fed1452e557b99bd3f766a23a5c09f411da0d7","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/stage/c751a70586527783/1.json","digest":"sha256:1c7eb30ad25a6f39fb3bad5bb0761c31193889d7a8bada6cd6eebe5f837f8855"}},{"artifact":"aidlc/spaces/default/intents/261205-external-flow-unresolved/construction/code-generation/code-generation-plan.md","id":"R-03","fingerprint":"sha256:357dda9c3442b2cff80748adfad891e08f33c0e79971166b95f539a30fbb9fc5","status":"Accepted risk","decided_at_severity":"Minor","reviewed_record":{"path":".aidlc-engine/reviews/code-generation/stage/c751a70586527783/1.json","digest":"sha256:1c7eb30ad25a6f39fb3bad5bb0761c31193889d7a8bada6cd6eebe5f837f8855"}}]}
+**Brief Digest**: sha256:3edb5b1fadd2b176413f5cde6716ecf164343f04fadfc148c916e07df760917b
+**Source Work**: found in a source change since the stage started
+**Git Name**: agwlvssainokuni
+
+---
+
+## Stage Completion
+**Timestamp**: 2026-12-05T15:26:50Z
+**Event**: STAGE_COMPLETED
+**Stage**: code-generation
+**Validation Basis**: {"graphContract":"sha256:ac0ef7ae03ae2fcfab9e2a94500d84c4fe00d00384d1f8dcff92c96b2e1f50de","inputs":[{"artifact":"entities","contentHash":"sha256:1df23271b461f434c88b9af6d1dbc2a4e04545114868e993ecc8d2d9ab94a249","instanceCount":1,"presentCount":1,"producer":"functional-design","required":false,"structureHash":"sha256:d9b33630134a191e5cdc5df7eb621de24ce093b76f01e9fe7e16991f6abc12e6"},{"artifact":"functional-spec","contentHash":"sha256:0588053841d6d9277bef113bc953b231067cc0a1b33908df17c721d67ede681f","instanceCount":1,"presentCount":1,"producer":"functional-design","required":false,"structureHash":"sha256:375343a498db73940176cc00e68727387cda1e8fbd7cf92eeedc61116e1c7bd1"},{"artifact":"requirements","contentHash":"sha256:18b8fe250bdabd6c225c0e1c03ac0d8ba4f148dbd1df3b89997450e2f41d6dba","instanceCount":1,"presentCount":1,"producer":"requirements-analysis","required":true,"structureHash":"sha256:fff621e33fb01c8bccc892114aab1d4ce5758a7267aa3343758562de90a4812e"},{"artifact":"rules","contentHash":"sha256:53713855af294f50416c36baea7319bbfac969be37498d269dc537a4ba301858","instanceCount":1,"presentCount":1,"producer":"functional-design","required":false,"structureHash":"sha256:14bc33dcb3851ee262fd9f72f224a08b235a44ae08f56981c66f0f14a3ee8e26"},{"artifact":"unit-of-work","contentHash":"sha256:3f7595db80cd4a995852327b1e52fd8166a0c0795aeba98eaa982d9e3ff44208","instanceCount":1,"presentCount":0,"producer":"units-generation","required":true,"structureHash":"sha256:b8f7d72321a30858f1755675314bac9ba13158979207c45ce658e8379739975d"}],"outputs":[{"artifact":"code-generation-plan","contentHash":"sha256:bddfc641c751d4b98ec5569572a700b37af378e810ee4cdf70aff0f0ff62f95c","instanceCount":1,"presentCount":1,"producer":"code-generation","required":true,"structureHash":"sha256:cc1be6fdad8a89a02b7c6c6b63409a2ffd6c63bd81fa9347d61a4272cf234b71"},{"artifact":"code-summary","contentHash":"sha256:f6e95c7a68db1da652443503acf757e09d0e656e3e1261ed1c3db29a33e8245d","instanceCount":1,"presentCount":1,"producer":"code-generation","required":true,"structureHash":"sha256:b284c0176a1858dd79828deb1109fcac537b690ba6234abf819fb0dd2eb2666e"},{"artifact":"traceability","contentHash":"sha256:407b6183012f76043993238407c1a3e4b65edf759c07f266040ddc3289b17907","instanceCount":1,"presentCount":1,"producer":"code-generation","required":true,"structureHash":"sha256:5a5afcb6f69087dc57ab4b617bb183b57b83b15a22951826cfc22a4e18e6e83e"},{"artifact":"unit-test-instructions","contentHash":"sha256:240243127a2d6823a9c65619d1504c4d7b151ed473c1ed58e49b673424087fff","instanceCount":1,"presentCount":1,"producer":"code-generation","required":true,"structureHash":"sha256:78060fa56c36d6acfc025ea5adc5cffa09b2d80ecef20f3e467aac6b0437741e"}],"projectType":"brownfield","schema":3}
+**Details**: Stage Code Generation approved by gate
+**Tokens In**: 178
+**Tokens Out**: 129126
+**Cache Read**: 20651835
+**Cache Write**: 420020
+**Cost USD**: 8.48
+**By Model**: opus-5-5=8.05; sonnet-5-5=0.43
+**By Agent**: main=2.09; aidlc-developer-agent=5.95; aidlc-architecture-reviewer-agent=0.43
+**Tokens By Model**: opus-5-5=158/118.7k/20M/315.6k; sonnet-5-5=20/10.4k/668.6k/104.4k
+**Tokens By Agent**: main=32/15.4k/7.6M/32.3k; aidlc-developer-agent=126/103.3k/12.4M/283.3k; aidlc-architecture-reviewer-agent=20/10.4k/668.6k/104.4k
+
+---
+
+## Stage Start
+**Timestamp**: 2026-12-05T15:26:50Z
+**Event**: STAGE_STARTED
+**Stage**: build-and-test
+**Agent**: aidlc-quality-agent
+**Answer Mode**: guide (reused from requirements-analysis)
+
+---
