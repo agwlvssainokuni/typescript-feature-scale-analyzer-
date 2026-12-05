@@ -9,6 +9,8 @@
 
 ## Deviations
 <!-- example: 2026-05-29T10:14:32Z — skipped the optional caching layer the stage prose suggested; the dataset is small enough that it adds risk -->
+- 2026-12-06 — Step 3：配列の分割代入の要素で、分割される値が外部でないとき、設計は「不明」とするが、実装では不明の印を付けず何も足さないことにした。前の版はこの要素に流れ込みを持たなかったので、何も足さなければ前の版と同じになる（単独なら NO_VALUE_FLOW で、設計の結果と同じ）。不明の印を付けると、ほかの候補と混ざったときに前の版になかった PARTIAL_FLOW が増え、未解決と外部の和が変わるため。
+- 2026-12-06 — Step 3：残余要素（`...rest`）は受け口に足さない（今までどおり流れ込みなし）。結果は不明と同じく辺を作らない。理由は上と同じ。
 
 ## Tradeoffs
 <!-- example: 2026-05-29T10:14:32Z — picked TDD over BDD this run; the team is unit-first and the domain is well-understood -->

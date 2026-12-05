@@ -21,6 +21,19 @@ export interface FlowValue {
   /** 値のある相対パスと位置（決まった順に並べるため。BR1.7）。 */
   relativePath: string;
   pos: number;
+  /**
+   * 配列の分割代入の要素へ流れ込む、分割される値（いちばん外側の初期値の式）であること（BR1.3）。
+   * この値は外部の印が付くかどうかだけで評価し、ソースの候補へはたどらない（レビューの R-10 の案）。
+   */
+  arrayElement?: true;
+}
+
+/** 配列の分割代入の要素と、分割される値の式（索引を作り終えてから足すかを決める）。 */
+interface PendingArrayElement {
+  element: ts.BindingElement;
+  source: ts.Expression;
+  relativePath: string;
+  sf: ts.SourceFile;
 }
 
 type ClassLike = ts.ClassDeclaration | ts.ClassExpression;
@@ -112,6 +125,8 @@ export class FlowIndex {
   readonly ctx: AnalysisContext;
   /** 上限に当たらなかった受け口からのたどりの結果（残りの段数に依らないので使い回す。BR1.9）。 */
   private readonly traceCache = new Map<string, FlowResult>();
+  /** 配列の分割代入の要素（すべてのファイルを走査してから、ほかの流れ込みがないものだけを足す）。 */
+  private readonly pendingArrayElements: PendingArrayElement[] = [];
 
   private constructor(ctx: AnalysisContext) {
     this.ctx = ctx;
@@ -121,6 +136,7 @@ export class FlowIndex {
   static build(ctx: AnalysisContext): FlowIndex {
     const index = new FlowIndex(ctx);
     for (const { relativePath, sourceFile } of ctx.sourceFiles) index.indexFile(relativePath, sourceFile);
+    index.addArrayElements();
     for (const list of index.flowsBySlot.values()) {
       list.sort((a, b) => (a.relativePath < b.relativePath ? -1 : a.relativePath > b.relativePath ? 1 : a.pos - b.pos) || compareMember(a, b));
     }
@@ -177,6 +193,29 @@ export class FlowIndex {
     return decls.length > 0 && decls.every((d) => !this.isSourceDeclaration(d));
   }
 
+  /**
+   * 式が外部の出どころか（BR1.3・BR1.4 の分割される値に使う）。外部の関数の呼び出しの結果か、
+   * 宣言がすべてソースの外か除外したファイルにある値（とそのプロパティ）なら true。
+   * ソースの関数の呼び出し・既知の包み・any・リテラルなどは false（ソースの候補へはたどらない）。
+   */
+  isExternalOrigin(e0: ts.Expression): boolean {
+    const checker = this.ctx.checker;
+    const e = stripExpression(e0);
+    if (ts.isCallExpression(e)) {
+      const callee = stripExpression(e.expression);
+      if (isKnownWrapperCallee(callee) || this.sourceFunctionOf(callee)) return false;
+      return this.isExternalCallee(callee);
+    }
+    if (ts.isIdentifier(e) || ts.isPropertyAccessExpression(e)) {
+      if ((checker.getTypeAtLocation(e).flags & ts.TypeFlags.Any) !== 0) return false;
+      let s = checker.getSymbolAtLocation(ts.isPropertyAccessExpression(e) ? e.name : e);
+      if (s && (s.flags & ts.SymbolFlags.Alias) !== 0) s = checker.getAliasedSymbol(s);
+      const decls = s?.declarations ?? [];
+      return decls.length > 0 && decls.every((d) => !this.isSourceDeclaration(d));
+    }
+    return false;
+  }
+
   /** 宣言のノードの鍵。プロジェクトのソースの外（外部の依存・.d.ts の型など）なら undefined。 */
   slotKey(decl: ts.Node): string | undefined {
     const sf = decl.getSourceFile();
@@ -215,7 +254,14 @@ export class FlowIndex {
       const name = propertyNameText(decl.propertyName ?? decl.name);
       if (name !== undefined) {
         const t = this.ctx.checker.getTypeAtLocation(decl.parent);
-        for (const m of this.memberDeclarations(t, name)) push(m);
+        const members = this.memberDeclarations(t, name);
+        for (const m of members) push(m);
+        // 外部の呼び出しの結果のメンバーで宣言が見つからないもの（`const { t } = useTranslation()` の t）は外部の印（BR1.4）。
+        // ほかの流れ込み（既定値・代入）があるときは、今までどおりたどる。
+        if (members.length === 0 && !external && keys.every((k) => (this.flowsBySlot.get(k)?.length ?? 0) === 0)) {
+          const source = outermostInitializer(decl);
+          if (source && this.isExternalOrigin(source)) external = true;
+        }
       }
     }
     return { keys, external };
@@ -270,6 +316,13 @@ export class FlowIndex {
 
   private evaluateValue(v: FlowValue, via: number, ret: number, res: FlowResult, enqueue: Enqueue): void {
     const checker = this.ctx.checker;
+    if (v.arrayElement) {
+      // 配列の分割代入の要素：分割される値が外部なら外部の印（BR1.3）。それ以外は候補へたどらず、何も足さない。
+      // 前の版はこの要素に流れ込みを持たなかったので、何も足さなければ前の版と同じ結果（単独なら NO_VALUE_FLOW）になる。
+      // 不明の印を足すと、ほかの候補と混ざったときに前の版になかった PARTIAL_FLOW が増え、未解決と外部の和が変わる。
+      if (ts.isExpression(v.node) && this.isExternalOrigin(v.node)) res.external = true;
+      return;
+    }
     if (v.memberName !== undefined) {
       // 展開の値のメンバー：そのメンバーへのプロパティのアクセスとして見る。
       const t = checker.getTypeAtLocation(v.node);
@@ -530,6 +583,8 @@ export class FlowIndex {
     } else if (ts.isVariableDeclaration(node)) {
       // 変数の初期値。
       if (node.initializer && ts.isIdentifier(node.name)) this.add(node, node.initializer, rel, sf);
+      // 配列の分割代入の要素（入れ子を含む）は、いちばん外側の初期値の式を流れ込む値の候補にする（BR1.3）。
+      if (node.initializer && ts.isArrayBindingPattern(node.name)) this.collectArrayElements(node.name, node.initializer, rel, sf);
     } else if (ts.isBindingElement(node) || ts.isParameter(node)) {
       // 分割代入の要素・仮引数の既定の値。
       if (node.initializer && ts.isIdentifier(node.name)) this.add(node, node.initializer, rel, sf);
@@ -554,6 +609,34 @@ export class FlowIndex {
 
     // 継承の索引：クラスの祖先（extends・implements・インターフェースの extends）を推移的にたどる。
     if (ts.isClassDeclaration(node) || ts.isClassExpression(node)) this.indexClass(node);
+  }
+
+  /** 配列の分割代入の要素を集める（入れ子の配列の要素を含む。残余要素とオブジェクトの分割代入の要素は集めない）。 */
+  private collectArrayElements(pattern: ts.ArrayBindingPattern, source: ts.Expression, relativePath: string, sf: ts.SourceFile): void {
+    for (const el of pattern.elements) {
+      if (!ts.isBindingElement(el)) continue; // 穴（`[, b]` の空き）
+      if (ts.isArrayBindingPattern(el.name)) {
+        this.collectArrayElements(el.name, source, relativePath, sf);
+      } else if (ts.isIdentifier(el.name) && !el.dotDotDotToken) {
+        // 残余要素は今までどおり流れ込みを持たない（不明と同じく辺を作らない）。
+        this.pendingArrayElements.push({ element: el, source, relativePath, sf });
+      }
+    }
+  }
+
+  /**
+   * すべてのファイルを走査した後で、配列の分割代入の要素へ分割される値を足す（BR1.3）。
+   * その要素にほかの流れ込み（既定値・代入）があれば足さず、今の扱いのままにする（レビューの R-09 の案）。
+   * 前の版で候補だけから辺を作っていた呼び出しに外部の印が加わると、未解決と外部の和が変わるため。
+   */
+  private addArrayElements(): void {
+    for (const p of this.pendingArrayElements) {
+      const key = this.slotKey(p.element);
+      if (key === undefined || (this.flowsBySlot.get(key)?.length ?? 0) > 0) continue;
+      const v: FlowValue = { node: p.source, relativePath: p.relativePath, pos: p.source.getStart(p.sf), arrayElement: true };
+      this.flowsBySlot.set(key, [v]);
+    }
+    this.pendingArrayElements.length = 0;
   }
 
   /** 呼び出し先の宣言の仮引数の並び。本体のないオーバーロードなら、本体のある実装の並びも加える。 */
@@ -624,6 +707,14 @@ export function isKnownWrapperCallee(callee: ts.Expression): boolean {
     callee.expression.text === "React" &&
     KNOWN_WRAPPERS.has(callee.name.text)
   );
+}
+
+/** 分割代入の要素の、いちばん外側の初期値の式（変数の宣言のもの。仮引数などは undefined）。 */
+function outermostInitializer(element: ts.BindingElement): ts.Expression | undefined {
+  let pattern: ts.Node = element.parent;
+  while (ts.isBindingElement(pattern.parent)) pattern = pattern.parent.parent;
+  const owner = pattern.parent;
+  return ts.isVariableDeclaration(owner) ? owner.initializer : undefined;
 }
 
 function compareMember(a: FlowValue, b: FlowValue): number {
