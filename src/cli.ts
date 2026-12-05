@@ -141,8 +141,13 @@ export function main(argv: readonly string[], env: CliEnvironment = defaultEnvir
     const ctx = createAnalysisContext(scanned, measurements);
     const routeTable = readRoutes(ctx);
     const graph = buildCallGraph(ctx, routeTable.excludedNodeKeys);
-    const reach = computeReach(definition.features, routeTable.routes, graph.callSites);
+    const unitSignatures = new Set(measurements.flatMap((m) => m.units.map((u) => u.signature)));
+    const reach = computeReach(definition.features, routeTable.routes, graph.callSites, unitSignatures);
     for (const w of reach.warnings) {
+      if (w.reason === "UNIT_NOT_FOUND") {
+        env.stderr(`警告：機能 ${sanitize(w.featureId)} の起点のシグネチャ ${sanitize(w.path)} に一致する単位がありません（ほかの起点の解析は続けます）。\n`);
+        continue;
+      }
       const why = w.reason === "NO_ROUTE" ? "に一致するルートがありません" : "のルートの element が単位に当たりません";
       env.stderr(`警告：機能 ${sanitize(w.featureId)} の起点のパス ${sanitize(w.path)} ${why}（ほかの起点の解析は続けます）。\n`);
     }

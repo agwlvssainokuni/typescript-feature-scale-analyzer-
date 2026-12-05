@@ -4,6 +4,7 @@ import { displayValue, formatHundredths, sanitize, tableCell } from "../core/dis
 import type { FractionTriple } from "../core/fraction.ts";
 import { UNRESOLVED_REASONS } from "../graph/callGraph.ts";
 import type { UnresolvedCall } from "../graph/callGraph.ts";
+import { describeWarning } from "../reach/reach.ts";
 import type { EntryPointWarning } from "../reach/reach.ts";
 import { formatStartedAt, writeNewFile } from "./runDirectory.ts";
 
@@ -175,10 +176,11 @@ export function renderReport(m: ReportModel): string {
   if (m.warnings.length === 0) {
     push("起点が見つからなかった機能はありません。", "");
   } else {
-    push(...header(["機能", "パス", "理由"], ["l", "l", "l"]));
+    // units の警告があるときだけ列の名前を変える（routes だけの定義では前の版と同じ出力にする。FR1.3）。
+    const hasUnitWarning = m.warnings.some((w) => w.reason === "UNIT_NOT_FOUND");
+    push(...header(["機能", hasUnitWarning ? "パス・シグネチャ" : "パス", "理由"], ["l", "l", "l"]));
     for (const w of m.warnings) {
-      const why = w.reason === "NO_ROUTE" ? "パスに一致するルートがありません" : "ルートの element が単位に当たりません";
-      push(row([tableCell(w.featureId), tableCell(w.path), why]));
+      push(row([tableCell(w.featureId), tableCell(w.path), describeWarning(w.reason)]));
     }
     push("");
   }

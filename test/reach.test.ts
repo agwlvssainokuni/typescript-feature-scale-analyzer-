@@ -76,3 +76,39 @@ test("起点が見つからない機能は警告を集めて続ける（FR5.3）
   assert.deepEqual(result.reaches.map((r) => r.signature), ["p#A"]);
   assert.equal(result.reachedCountByFeature.get("B"), 0);
 });
+
+test("units のシグネチャに完全に一致する単位が起点になり、一致しないものは警告にして続ける（実アプリ FR1.2）", () => {
+  const result = computeReach(
+    [
+      {
+        featureId: "U",
+        description: undefined,
+        routes: [],
+        units: [
+          { signature: "src/p.tsx#Page", line: 1 },
+          { signature: "src/p.tsx#page", line: 2 }, // 大文字と小文字が違うので一致しない
+        ],
+      },
+      { featureId: "V", description: undefined, routes: [], units: [{ signature: "src/missing.tsx#Gone", line: 3 }] },
+      { featureId: "W", description: undefined, routes: [{ path: "/w", line: 4 }], units: [{ signature: "l#b", line: 5 }] },
+    ],
+    [route("/w", "p#W")],
+    [call("src/p.tsx#Page", "l#a"), call("l#a", "l#b")],
+    new Set(["src/p.tsx#Page", "l#a", "l#b", "p#W"]),
+  );
+  assert.deepEqual(
+    result.reaches.map((r) => [r.featureId, r.signature, r.reachKind, r.distance]),
+    [
+      ["U", "l#a", "DIRECT", 1],
+      ["U", "l#b", "DIRECT", 2],
+      ["U", "src/p.tsx#Page", "ENTRY_POINT", 0],
+      ["W", "l#b", "ENTRY_POINT", 0],
+      ["W", "p#W", "ENTRY_POINT", 0],
+    ],
+  );
+  assert.deepEqual(result.warnings, [
+    { featureId: "U", path: "src/p.tsx#page", reason: "UNIT_NOT_FOUND" },
+    { featureId: "V", path: "src/missing.tsx#Gone", reason: "UNIT_NOT_FOUND" },
+  ]);
+  assert.equal(result.reachedCountByFeature.get("V"), 0);
+});

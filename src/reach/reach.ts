@@ -13,13 +13,26 @@ export interface ReachRecord {
   distance: number;
 }
 
-export type EntryPointWarningReason = "NO_ROUTE" | "ELEMENT_NOT_UNIT";
+export type EntryPointWarningReason = "NO_ROUTE" | "ELEMENT_NOT_UNIT" | "UNIT_NOT_FOUND";
 
 /** 起点が見つからなかった機能とパス（FR5.3）。誤りにせず解析を続ける。 */
 export interface EntryPointWarning {
   featureId: string;
+  /** ルートのパス。reason が UNIT_NOT_FOUND のときは units に書いたシグネチャ。 */
   path: string;
   reason: EntryPointWarningReason;
+}
+
+/** 警告の理由の説明（標準エラーと report.md で同じ文を使う）。 */
+export function describeWarning(reason: EntryPointWarningReason): string {
+  switch (reason) {
+    case "NO_ROUTE":
+      return "パスに一致するルートがありません";
+    case "ELEMENT_NOT_UNIT":
+      return "ルートの element が単位に当たりません";
+    case "UNIT_NOT_FOUND":
+      return "シグネチャに一致する単位がありません";
+  }
 }
 
 export interface ReachResult {
@@ -35,8 +48,15 @@ export interface ReachResult {
 /**
  * 機能ごとに起点を決め、呼び出し箇所を幅優先でたどる（FR5.2〜FR5.5）。
  * 距離が同じものはシグネチャの辞書順に処理し、1 つの単位は 1 回だけ到達として数える。
+ * 機能の units は、unitSignatures（計測したすべての単位のシグネチャ）に完全に一致するものだけを起点にし、
+ * 一致しないものは UNIT_NOT_FOUND の警告にして続ける。
  */
-export function computeReach(features: readonly FeatureSpec[], routes: readonly RouteEntry[], callSites: readonly CallSite[]): ReachResult {
+export function computeReach(
+  features: readonly FeatureSpec[],
+  routes: readonly RouteEntry[],
+  callSites: readonly CallSite[],
+  unitSignatures: ReadonlySet<string> = new Set(),
+): ReachResult {
   const edges = new Map<string, Set<string>>();
   for (const c of callSites) {
     let s = edges.get(c.callerSignature);
@@ -67,6 +87,10 @@ export function computeReach(features: readonly FeatureSpec[], routes: readonly 
         }
       }
       if (!found) warnings.push({ featureId: feature.featureId, path: r.path, reason: "ELEMENT_NOT_UNIT" });
+    }
+    for (const u of feature.units ?? []) {
+      if (unitSignatures.has(u.signature)) entries.add(u.signature);
+      else warnings.push({ featureId: feature.featureId, path: u.signature, reason: "UNIT_NOT_FOUND" });
     }
 
     const visited = new Map<string, ReachRecord>();

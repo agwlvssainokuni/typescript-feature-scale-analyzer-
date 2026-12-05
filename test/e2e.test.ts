@@ -211,3 +211,26 @@ test("細工した按分で 1 行を落とすと、結果をすべて書いた�
     cleanup(r);
   }
 });
+
+test("units の一致しないシグネチャは標準エラーと report.md の要確認に出し、終了コード 0 のまま（実アプリ FR1.2）", () => {
+  const defDir = fs.mkdtempSync(path.join(os.tmpdir(), "fsa-"));
+  const defPath = path.join(defDir, "entrypoints.yaml");
+  fs.writeFileSync(
+    defPath,
+    ["features:", "  - featureId: ORDERS", "    units:", "      - src/pages/OrdersPage.tsx#OrdersPage", "      - src/pages/Nope.tsx#Nope", ""].join("\n"),
+  );
+  const r = run((outDir) => ["analyze", "--project-root", FIXTURE, "--entrypoints", defPath, "--output-dir", outDir]);
+  try {
+    assert.equal(r.code, 0, r.stderr);
+    assert.match(r.stderr, /警告：機能 ORDERS の起点のシグネチャ src\/pages\/Nope\.tsx#Nope に一致する単位がありません/);
+    assert.doesNotMatch(r.stderr, /OrdersPage/);
+    const report = fs.readFileSync(path.join(runDirOf(r), "report.md"), "utf8");
+    assert.match(report, /\| ORDERS \| src\/pages\/Nope\.tsx#Nope \| シグネチャに一致する単位がありません \|/);
+    // 一致した起点からたどれているので、ORDERS の到達した単位は 1 件より多い。
+    const row = report.split("\n").find((l) => l.startsWith("| ORDERS |"))!;
+    assert.ok(Number(row.split("|").at(-2)!.trim()) > 1, row);
+  } finally {
+    cleanup(r);
+    fs.rmSync(defDir, { recursive: true, force: true });
+  }
+});

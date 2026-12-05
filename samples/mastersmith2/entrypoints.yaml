@@ -1,0 +1,59 @@
+# mastersmith2 の frontend のエントリポイント定義（実アプリでの確かめ FR2.1）。
+#
+# - 解析の対象ルート：<mastersmith2>/frontend（fsa analyze の --project-root）。units の相対パスはここからの相対。
+# - 出どころ：src/features/*/registration.ts の機能の登録 11 件。登録の featureId ごとに 1 機能とし、
+#   routes の screen が lazy(() => import('./X').then((module) => ({ default: module.X }))) で遅延読み込みしている
+#   画面の関数 X を units に書く。1 つの機能の中で同じ画面は 1 度だけ書く。
+# - このアプリはルートを実行時に組み立てるので routes は書かない（静的なルート定義からは起点が見つからない）。
+schemaVersion: "1.0"
+features:
+  - featureId: auth
+    description: 認証（ログイン・ログアウト）
+    units:
+      - src/features/auth/LoginPage.tsx#LoginPage
+      - src/features/auth/LogoutPage.tsx#LogoutPage
+  - featureId: dsl
+    description: DSL の管理
+    units:
+      - src/features/dsl/DslAdminPage.tsx#DslAdminPage
+  - featureId: groupadmin
+    description: グループの管理
+    units:
+      - src/features/groupadmin/GroupListPage.tsx#GroupListPage
+      - src/features/groupadmin/GroupDetailPage.tsx#GroupDetailPage
+  - featureId: invitation
+    description: 招待の管理
+    units:
+      - src/features/invitation/InvitationAdminPage.tsx#InvitationAdminPage
+  - featureId: mypermissions
+    description: 自分の権限
+    units:
+      - src/features/mypermissions/MyPermissionsPage.tsx#MyPermissionsPage
+  - featureId: preferences
+    description: 個人の設定・パスワードの変更
+    units:
+      - src/features/preferences/PreferencesPage.tsx#PreferencesPage
+      - src/features/preferences/PasswordChangePage.tsx#PasswordChangePage
+  - featureId: registration
+    description: 利用者の登録
+    units:
+      - src/features/registration/RegistrationPage.tsx#RegistrationPage
+  - featureId: roleadmin
+    description: ロールの管理（一覧・詳細。詳細と割り当ての 2 つのルートが同じ RoleDetailPage を使う）
+    units:
+      - src/features/roleadmin/RoleListPage.tsx#RoleListPage
+      - src/features/roleadmin/RoleDetailPage.tsx#RoleDetailPage
+  - featureId: roletransfer
+    description: ロールの移譲
+    units:
+      - src/features/roletransfer/RoleTransferPage.tsx#RoleTransferPage
+  - featureId: tables
+    description: 業務データ（一覧・詳細・新規と編集。新規と編集の 2 つのルートが同じ BusinessDataFormPage を使う）
+    units:
+      - src/features/tables/BusinessDataListPage.tsx#BusinessDataListPage
+      - src/features/tables/BusinessDataDetailPage.tsx#BusinessDataDetailPage
+      - src/features/tables/BusinessDataFormPage.tsx#BusinessDataFormPage
+  - featureId: useradmin
+    description: 利用者の管理
+    units:
+      - src/features/useradmin/UserAdminPage.tsx#UserAdminPage

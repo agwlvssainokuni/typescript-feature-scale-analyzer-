@@ -9,10 +9,22 @@ export interface RouteSpec {
   line: number | undefined;
 }
 
+/** 起点の単位のシグネチャ（`<対象ルートからの相対パス>#<名前>`）。 */
+export interface UnitSpec {
+  signature: string;
+  line: number | undefined;
+}
+
 export interface FeatureSpec {
   featureId: string;
   description: string | undefined;
+  /** routes を書かず units だけの機能では空。 */
   routes: RouteSpec[];
+  /**
+   * 関数を起点に書く units（任意）。相対パスは --project-root からの相対（`/` 区切り）で、定義のファイルの置き場所には左右されない。
+   * 書かなかった機能と、units を知らない呼び出し側（前の版の定義）では undefined か空。
+   */
+  units?: UnitSpec[];
 }
 
 export interface EntrypointDefinition {
@@ -24,7 +36,10 @@ export interface EntrypointDefinition {
 const FEATURE_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const SCHEMA_VERSION_PATTERN = /^1\.[0-9]+$/;
 const TOP_KEYS = ["schemaVersion", "features"];
-const FEATURE_KEYS = ["featureId", "description", "routes"];
+const FEATURE_KEYS = ["featureId", "description", "routes", "units"];
+/** `<相対パス>#<名前>`。どちらの側も空でなく、空白を含まない。 */
+const UNIT_SIGNATURE_PATTERN = /^[^#\s]+#[^#\s]+$/u;
+const UNIT_FIX = "units には <対象ルートからの相対パス>#<名前>（例：src/features/orders/OrdersPage.tsx#OrdersPage）を、空白を含めずに書いてください。";
 const ROUTE_KEYS = ["path"];
 
 /**
@@ -140,9 +155,15 @@ export function parseEntrypoints(text: string, displayPath: string): EntrypointD
         }
         const routes: RouteSpec[] = [];
         const routesPair = findPair(item, "routes");
-        if (!routesPair) {
-          add("必須の項目 routes がありません", `${base}.routes`, item, "routes にルートのパスを 1 件以上書いてください。");
-        } else {
+        const unitsPair = findPair(item, "units");
+        if (!routesPair && !unitsPair) {
+          add(
+            "routes と units のどちらもありません",
+            `${base}.routes`,
+            item,
+            "routes にルートのパスを、または units に起点の関数のシグネチャを、1 件以上書いてください。",
+          );
+        } else if (routesPair) {
           const rs = routesPair.value as YamlNode | null;
           if (!isSeq(rs) || rs.items.length === 0) {
             add("routes が 1 件以上の並びではありません", `${base}.routes`, rs ?? (routesPair.key as YamlNode), "routes にルートのパスを 1 件以上書いてください。");
@@ -169,7 +190,35 @@ export function parseEntrypoints(text: string, displayPath: string): EntrypointD
             });
           }
         }
-        if (featureId !== undefined) features.push({ featureId, description, routes });
+        const units: UnitSpec[] = [];
+        if (unitsPair) {
+          const us = unitsPair.value as YamlNode | null;
+          if (!isSeq(us) || us.items.length === 0) {
+            add("units が 1 件以上の並びではありません", `${base}.units`, us ?? (unitsPair.key as YamlNode), UNIT_FIX);
+          } else {
+            const seenUnits = new Set<string>();
+            us.items.forEach((uNode, j) => {
+              const uItem = `${base}.units[${j}]`;
+              const u = uNode as YamlNode;
+              if (!isScalar(u) || typeof u.value !== "string" || u.value === "") {
+                add("units の値が空でない文字列ではありません", uItem, u, UNIT_FIX);
+                return;
+              }
+              if (!UNIT_SIGNATURE_PATTERN.test(u.value)) {
+                const why = /\s/u.test(u.value) ? "空白を含んでいます" : "<相対パス>#<名前> の形ではありません";
+                add(`units の値 ${u.value} が${why}`, uItem, u, UNIT_FIX);
+                return;
+              }
+              if (seenUnits.has(u.value)) {
+                add(`units の値 ${u.value} が同じ機能の中で重なっています`, uItem, u, "同じシグネチャは機能の中で 1 度だけ書いてください。");
+                return;
+              }
+              seenUnits.add(u.value);
+              units.push({ signature: u.value, line: lineOf(u) });
+            });
+          }
+        }
+        if (featureId !== undefined) features.push({ featureId, description, routes, units });
       });
     }
   }
