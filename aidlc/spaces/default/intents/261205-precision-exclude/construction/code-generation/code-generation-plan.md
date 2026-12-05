@@ -70,7 +70,7 @@
 
 ### 比べ（BR3）
 
-- [ ] **Step 13**：`.gitignore` に `.fsa-baseline/` を足し、`samples/mastersmith2/compare.ts` を作る。（BR3.1〜BR3.5、FR3.1〜FR3.4、NFR3）
+- [x] **Step 13**：`.gitignore` に `.fsa-baseline/` を足し、`samples/mastersmith2/compare.ts` を作る。（BR3.1〜BR3.5、FR3.1〜FR3.4、NFR3）
   - **版の読み込み**：前の版（`.fsa-baseline/src`）と後の版（`src`）の部品を、動的な import で読み込む。
   - **除外**：どちらの版も、走査の結果の一覧から同じ除外を外してから動かす。
   - **値の持ち手の呼び出し**：1 つの関数で両方の版について数える。
